@@ -4,6 +4,17 @@ All notable changes to the Fallout Gunpack port will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-01 - release 0.2.0 published, tidier file names
+
+### Added
+- 0.2.0 is live: GitHub release v0.2.0, all 8 files on Modrinth and approved on CurseForge (workflow run 46720258609, Chris checked both sites).
+
+### Changed
+- Uploads from the next release on all share one name, `[UNOFFICIAL] [TACZ] Fallout Gunpack - v<version>`, and jars are `tacz_fallout-<loader>-<minecraft>-<version>.jar`, as MrCrayfish does ([build.py](multiversion/build.py)); 31 tests and the build pass.
+
+### Open
+- Unverified: the TaCZ relation on each CurseForge file. Next: Step 8, own creative tab.
+
 ## [0.2.0] - 2026-12-01 - every TaCZ version
 
 Summary of the four Unreleased entries below, written as the release notes.
