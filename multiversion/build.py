@@ -484,7 +484,7 @@ def publish_entry(name, spec, suffix=""):
     return {
         "target": name,
         "file": jar_name(name),
-        "name": f"Fallout Gunpack {VERSION}{suffix} ({game_version} {loader_name})",
+        "name": f"[UNOFFICIAL] [TACZ] Fallout Gunpack - v{VERSION}{suffix} ({game_version} {loader_name})",
         "version": f"{VERSION}{suffix}+mc{name}",
         "game_versions": game_version,
         "loaders": "\n".join(PUBLISH_LOADERS[spec["loader"]]),
