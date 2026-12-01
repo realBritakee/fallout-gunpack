@@ -4,7 +4,7 @@ All notable changes to the Fallout Gunpack port will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] - 2026-12-01 - attachments fit the guns (issue #2)
+## [0.2.1] - 2026-12-01 - attachments fit the guns (issue #2)
 
 ### Added
 - Attachment lists `tacz_tags/attachments/allow_attachments/<gun>.json` for the 10mm Pistol, Assault Rifle, Laser Pistol, Laser Rifle and Gauss Rifle; TaCZ allows nothing on a gun without its list. Slot types in the gun data trimmed to match.

@@ -29,7 +29,7 @@ OUT = ROOT / "build" / "multiversion"
 WORK = OUT / "work"
 CONTENT = OUT / "content"
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 MOD_ID = "tacz_fallout"
 PACK_DIR = "assets/tacz_fallout/custom/fallout_gunpack"
 SOURCE_RECIPES = f"data/{MOD_ID}/recipe/"
