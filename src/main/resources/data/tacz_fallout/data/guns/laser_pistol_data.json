@@ -20,7 +20,7 @@
     // 用于霰弹，默认为 1，每发的伤害 / bullet_amount，每次射击扣除一发子弹
     "bullet_amount": 1,
     // 伤害
-    "damage": 55,
+    "damage": 8,
     // 曳光弹间隔数量，没有此字段则不发射曳光弹
     // 设置为 0 则是每发都是曳光弹
     "tracer_count_interval": 0,
@@ -33,13 +33,13 @@
       // 距离-伤害分段常函数
       "damage_adjust": [
         // 这样就能写抵近伤害了
-        {"distance": 1, "damage": 70},
-        {"distance": 5, "damage": 60},
-        {"distance": 8, "damage": 55},
-        {"distance": 25, "damage": 50},
-        {"distance": 45, "damage": 45},
+        {"distance": 1, "damage": 9},
+        {"distance": 5, "damage": 8.5},
+        {"distance": 8, "damage": 8},
+        {"distance": 25, "damage": 7},
+        {"distance": 45, "damage": 6},
         // 如果你忘记写这个无穷，那么超过上述距离，我就认为是 0
-        {"distance": "infinite", "damage": 40}
+        {"distance": "infinite", "damage": 5}
       ]
     },
     // 速度 m/s

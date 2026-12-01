@@ -27,6 +27,7 @@
   ],
   "result": {
     "type": "ammo",
+    "group": "lc_specialized",
     "id": "tacz_fallout:2mm_ec",
     "count": 4
   },

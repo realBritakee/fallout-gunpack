@@ -1,10 +1,11 @@
 {
-  "version": "1.0.0",
+  "version": "0.1.2",
   "name": "pack.fallout.fallout.name",
   "desc": "pack.fallout.fallout.desc",
   "license": "ARR",
   "authors": [
-    "LesRaisins Team"
+    "LesRaisins Studio",
+    "Britakee"
   ],
-  "date": "2024-06-01"
+  "date": "2026-12-01"
 }

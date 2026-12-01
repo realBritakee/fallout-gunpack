@@ -21,6 +21,7 @@
   ],
   "result": {
     "type": "ammo",
+    "group": "pd_cartridges",
     "id": "tacz_fallout:10mm",
     "count": 16
   },

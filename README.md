@@ -17,7 +17,16 @@ Fallout Gunpack is a Fallout 4 themed TaCZ addon mod featuring elaborate wastela
 
 | Minecraft | Addon Version | TaCZ Version |
 |-----------|---------------|--------------|
-| 1.21.1    | 0.1.0         | 1.1.6+       |
+| 1.21.1    | 0.1.2         | 1.2.0+       |
+
+## Crafting
+- **Guns** are crafted at the TaCZ **Gun Smith Table**.
+- **Ammo** (10mm, Fusion Cell, 2mm EC) is crafted at the TaCZ **Ammo Workbench**: 10mm is in the *Personal Defense Cartridges* tab, Fusion Cells and 2mm EC are in the *Large Caliber & Specialized* tab.
+- The **DZJ-08 Scope** is crafted at the TaCZ **Attachment Workbench**.
+
+## Changing gun damage
+- **All guns at once:** TaCZ's server config (`tacz-server.toml` in the world's `serverconfig` folder) has `DamageBaseMultiplier`. It scales the damage of every TaCZ gun, including this pack.
+- **One gun:** override its data file with a datapack, for example `data/tacz_fallout/data/guns/10mm_pistol_data.json`, and change `bullet.damage` and the `damage_adjust` list. Copy the original file from this mod's jar as a starting point.
 
 ## Credits & Notes
 **Original Author:** LesRaisins Studio (creator of the original Fallout Gunpack)  

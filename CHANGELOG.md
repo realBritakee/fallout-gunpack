@@ -4,6 +4,22 @@ All notable changes to the Fallout Gunpack NeoForge port will be documented in t
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2] - 2026-12-01
+
+### Fixed
+- Ammo recipes did not show up in TaCZ 1.2: they had no `group`, so TaCZ put them in a tab that does not exist. 10mm is now in the Ammo Workbench's *Personal Defense Cartridges* tab, Fusion Cells and 2mm EC in *Large Caliber & Specialized*.
+- Five guns shared a copy-pasted damage profile (55 base, 70 point-blank). Damage is now on the TaCZ scale (issue #2):
+  - 10mm Pistol: 11 close, 6 far
+  - Assault Rifle: 8 close, 5 far
+  - Laser Pistol: 9 close, 5 far
+  - Laser Rifle: 11 close, 7 far
+  - Gauss Rifle: 40 close, 30 far
+
+
+### Changed
+- Pack info shows "Fallout Gunpack", version 0.1.2 and both authors.
+- README explains where ammo is crafted and how to change gun damage (TaCZ `DamageBaseMultiplier` or a datapack).
+
 ## [0.1.1] - 2025-01-07
 
 ### Fixed
