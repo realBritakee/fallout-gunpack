@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Uploads from the next release on all share one name, `[UNOFFICIAL] [TACZ] Fallout Gunpack - v<version>`, and jars are `tacz_fallout-<loader>-<minecraft>-<version>.jar`, as MrCrayfish does ([build.py](multiversion/build.py)); 31 tests and the build pass.
 
 ### Open
-- Unverified: the TaCZ relation on each CurseForge file. Next: Step 8, own creative tab.
+- Next: Step 8, own creative tab. (CurseForge lists TaCZ and TaCZ Reforged as required dependencies, checked by Chris.)
 
 ## [0.2.0] - 2026-12-01 - every TaCZ version
 
