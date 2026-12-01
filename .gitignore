@@ -22,6 +22,14 @@ out/
 # Documentation (local only)
 memory-bank/
 
+# Claude working files (local only)
+PLAN.md
+TASKS.md
+INTERVIEW.md
+CLAUDE.md
+AGENTS.md
+.claude/
+
 # Gradle wrapper (keep these)
 !gradle/wrapper/
 !gradlew
