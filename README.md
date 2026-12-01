@@ -123,8 +123,8 @@ On TaCZ Fabric 1.21.1 (a TaCZ issue, not this pack), shooting and aiming do noth
 **Original author:** LesRaisins Studio, creator of the Fallout Gunpack  
 **Port:** Britakee
 
-**Publishing note:** the original TaCZ developer explicitly approved publishing this port: "it's ok to create the project and release it yourself... you can add me as the 'original author' or under any other appropriate role."
+**Publishing note:** the original author of the Fallout Gunpack explicitly approved publishing this port: "it's ok to create the project and release it yourself... you can add me as the 'original author' or under any other appropriate role."
 
 **How it is packaged:** the pack ships as one normal mod jar per Minecraft version and loader, so players never copy files by hand. The jar puts the pack where each TaCZ version reads it and keeps it in step with the settings.
 
-<p align="center"><img src="docs/credits.png" alt="Message from the original TaCZ developer approving this port" width="100%"></p>
+<p align="center"><img src="docs/credits.png" alt="Message from the original author of the Fallout Gunpack approving this port" width="100%"></p>

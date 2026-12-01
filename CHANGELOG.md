@@ -199,5 +199,5 @@ Summary of the four Unreleased entries below, written as the release notes.
 
 ### Notes
 - Some weapons intentionally use base TaCZ ammunition (Assault Rifle, DZJ-08, QLZ87) as they are real-world weapons, not Fallout-specific designs
-- This is an **unofficial port** with explicit permission from the original TaCZ developer
+- This is an **unofficial port** with explicit permission from the original author of the Fallout Gunpack
 - Report bugs in this repository's Issues tab, NOT to the original developers

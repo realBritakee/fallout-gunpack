@@ -85,5 +85,5 @@ Modrinth: paste this file into the description field. (CurseForge uses Descripti
 
 <h3>Credits</h3>
 <p><b>Original author:</b> LesRaisins Studio, creator of the Fallout Gunpack<br><b>Port:</b> Britakee</p>
-<p><b>Publishing note:</b> the original TaCZ developer explicitly approved publishing this port: "it's ok to create the project and release it yourself… you can add me as the 'original author' or under any other appropriate role."</p>
-<p style="text-align:center" align="center"><img src="https://raw.githubusercontent.com/realBritakee/fallout-gunpack/mc_1211/docs/credits.png" alt="Message from the original TaCZ developer approving this port" width="100%"></p>
+<p><b>Publishing note:</b> the original author of the Fallout Gunpack explicitly approved publishing this port: "it's ok to create the project and release it yourself… you can add me as the 'original author' or under any other appropriate role."</p>
+<p style="text-align:center" align="center"><img src="https://raw.githubusercontent.com/realBritakee/fallout-gunpack/mc_1211/docs/credits.png" alt="Message from the original author of the Fallout Gunpack approving this port" width="100%"></p>
