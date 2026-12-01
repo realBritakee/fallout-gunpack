@@ -18,7 +18,7 @@ Modrinth: paste this file into the description field. (CurseForge uses Descripti
 
 <p style="text-align:center" align="center">
 <a href="https://www.curseforge.com/minecraft/mc-mods/dungeonconfig"><img src="https://img.shields.io/badge/Optional-Dungeon_Config-2d2d2d?style=for-the-badge&labelColor=dddddd" alt="Optional: Dungeon Config"></a>
-<a href="https://www.curseforge.com/minecraft/mc-mods/almanac-lib"><img src="https://img.shields.io/badge/Optional-Almanac-2d2d2d?style=for-the-badge&labelColor=dddddd" alt="Optional: Almanac"></a>
+<a href="https://modrinth.com/mod/almanac"><img src="https://img.shields.io/badge/Optional-Almanac-2d2d2d?style=for-the-badge&labelColor=dddddd" alt="Optional: Almanac"></a>
 </p>
 
 <details>
@@ -62,7 +62,7 @@ Modrinth: paste this file into the description field. (CurseForge uses Descripti
 </ul>
 
 <h3>Optional compatibility</h3>
-<p>Neither mod is required. On NeoForge, <a href="https://www.curseforge.com/minecraft/mc-mods/dungeonconfig">Dungeon Config</a> or <a href="https://www.curseforge.com/minecraft/mc-mods/almanac-lib">Almanac</a> adds a settings menu for this pack (Dungeon Configs, under "Fallout Gunpack"). Without them, edit <code>config/tacz_fallout-startup.toml</code>.</p>
+<p>Neither mod is required. On NeoForge, <a href="https://www.curseforge.com/minecraft/mc-mods/dungeonconfig">Dungeon Config</a> or <a href="https://modrinth.com/mod/almanac">Almanac</a> adds a settings menu for this pack (Dungeon Configs, under "Fallout Gunpack"). Without them, edit <code>config/tacz_fallout-startup.toml</code>.</p>
 
 <h3>Credits</h3>
 <p><b>Original author:</b> LesRaisins Studio, creator of the Fallout Gunpack<br><b>Port:</b> Britakee</p>
