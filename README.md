@@ -33,6 +33,25 @@ Unofficial port of LesRaisins Studio's Fallout-themed **[TACZ] Fallout Gunpack**
 
 **Please do not report bugs with this port to the original developers.** Report them in this project's [issues tab](https://github.com/realBritakee/fallout-gunpack/issues).
 
+## Weapons
+
+<table align="center">
+<tr>
+<td align="center" valign="bottom"><img src="docs/guns/10mm_pistol.png" alt="10mm Pistol" height="150"><br><b>10mm Pistol</b></td>
+<td align="center" valign="bottom"><img src="docs/guns/laser_pistol.png" alt="Laser Pistol" height="150"><br><b>Laser Pistol</b></td>
+<td align="center" valign="bottom"><img src="docs/guns/x26.png" alt="X26 Taser" height="150"><br><b>X26 Taser</b></td>
+</tr>
+<tr>
+<td align="center" valign="bottom"><img src="docs/guns/assault_rifle.png" alt="Assault Rifle" height="150"><br><b>Assault Rifle</b></td>
+<td align="center" valign="bottom"><img src="docs/guns/laser_rifle.png" alt="Laser Rifle" height="150"><br><b>Laser Rifle</b></td>
+<td align="center" valign="bottom"><img src="docs/guns/gauss_rifle.png" alt="Gauss Rifle" height="150"><br><b>Gauss Rifle</b></td>
+</tr>
+<tr>
+<td align="center" valign="bottom" colspan="2"><img src="docs/guns/dzj08.png" alt="DZJ-08 Rocket Launcher" height="150"><br><b>DZJ-08 Rocket Launcher</b></td>
+<td align="center" valign="bottom"><img src="docs/guns/qlz87.png" alt="QLZ87 Grenade Launcher" height="150"><br><b>QLZ87 Grenade Launcher</b></td>
+</tr>
+</table>
+
 ## Features
 
 - **8 weapons:** 10mm Pistol, Assault Rifle, Laser Pistol, Laser Rifle, Gauss Rifle, X26 Taser, DZJ-08 Rocket Launcher, QLZ87 Grenade Launcher
