@@ -17,8 +17,6 @@
 <a href="https://modrinth.com/mod/almanac"><img src="https://img.shields.io/badge/Optional-Almanac-2d2d2d?style=for-the-badge&labelColor=dddddd" alt="Optional: Almanac"></a>
 </p>
 
-<p align="center"><img src="https://q1.boheurl.com/lesraisins/i/2025/01/08/fallout.png" alt="Fallout Gunpack preview" width="100%"></p>
-
 <details>
 <summary>Settings screenshots (with Dungeon Config or Almanac)</summary>
 
@@ -34,9 +32,6 @@
 Unofficial port of LesRaisins Studio's Fallout-themed **[TACZ] Fallout Gunpack**, now for every TaCZ version. Fallout 4 themed weapons for the wasteland, plus a few colorful favorites.
 
 **Please do not report bugs with this port to the original developers.** Report them in this project's [issues tab](https://github.com/realBritakee/fallout-gunpack/issues).
-
-<p align="center"><img src="https://q1.boheurl.com/lesraisins/i/2025/01/08/1k1udu.png" alt="Weapons showcase" width="100%"></p>
-<p align="center"><img src="https://q1.boheurl.com/lesraisins/i/2025/01/08/fallout_cf_allgun.png" alt="All guns preview" width="100%"></p>
 
 ## Features
 
