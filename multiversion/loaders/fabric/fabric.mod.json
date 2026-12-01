@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "tacz_fallout",
+  "version": "${version}",
+  "name": "Fallout Gunpack",
+  "description": "Fallout-themed gun pack for TaCZ (Timeless and Classics: Zero). [Unofficial] port by Britakee.",
+  "authors": ["LesRaisins Studio", "Britakee"],
+  "contact": {
+    "issues": "https://github.com/realBritakee/fallout-gunpack/issues",
+    "sources": "https://github.com/realBritakee/fallout-gunpack"
+  },
+  "license": "All Rights Reserved",
+  "icon": "logo.png",
+  "environment": "*",
+  "entrypoints": {
+    "preLaunch": ["me.xjqsh.Fallout"]
+  },
+  "depends": {
+    "fabricloader": "${loader_range}",
+    "minecraft": "${minecraft_range}",
+    "tacz": "${tacz_range}"
+  }
+}

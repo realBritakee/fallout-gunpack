@@ -33,13 +33,38 @@ SOURCE_RECIPES = f"data/{MOD_ID}/recipe/"
 FORMATS = {
     "A": {"recipe_dir": "recipes", "tags": "forge", "group": False, "plain_ingredients": False},
     "B": {"recipe_dir": "recipes", "tags": "forge", "group": True, "plain_ingredients": False},
-    "C": {"recipe_dir": "recipe", "tags": "c", "group": True, "plain_ingredients": False},
+    # TaCZ 1.2.0 warns in chat about packs whose gunpack.meta.json does not declare the Minecraft version.
+    "C": {"recipe_dir": "recipe", "tags": "c", "group": True, "plain_ingredients": False, "minecraft": "[1.21.1]"},
     "D": {"recipe_dir": "recipe", "tags": "c", "group": True, "plain_ingredients": True},
 }
 
-# target name -> loader stub folder and content format
+# Loader folders in multiversion/loaders/<loader>: the entry class plus the metadata template.
+# Forge warns "failed to load a valid ResourcePackInfo" without pack.mcmeta; formats copied from TaCZ's Forge jars.
+LOADERS = {
+    "neoforge": {"meta": "META-INF/neoforge.mods.toml", "extra": []},
+    "forge": {"meta": "META-INF/mods.toml", "extra": ["pack.mcmeta"]},
+    "fabric": {"meta": "fabric.mod.json", "extra": []},
+}
+
+# target name -> loader, content format and the values for the metadata template.
+# Ranges follow the TaCZ jar of each target (read 2026-12-01); TaCZ itself enforces its exact loader version.
+_MC_1211 = {"minecraft_range": "[1.21.1,1.21.2)"}
+_MC_263 = {"minecraft_range": "[26.3,26.4)"}
 TARGETS = {
-    "26.3-neoforge": {"loader": "neoforge", "format": "D"},
+    "1.21.1-neoforge": {"loader": "neoforge", "format": "C", "values": {
+        **_MC_1211, "loader_version": "[4,)", "loader_range": "[21.1,)", "tacz_range": "[1.1.4,)"}},
+    "1.21.1-forge": {"loader": "forge", "format": "C", "values": {
+        **_MC_1211, "loader_version": "[52,)", "loader_range": "[52,)", "tacz_range": "[1.1.8,)",
+        "pack_formats": '"pack_format": 34, "supported_formats": {"min_inclusive": 34, "max_inclusive": 48}'}},
+    "1.21.1-fabric": {"loader": "fabric", "format": "C", "values": {
+        "minecraft_range": ">=1.21.1 <1.21.2", "loader_range": ">=0.15.0", "tacz_range": ">=1.1.8"}},
+    "26.3-neoforge": {"loader": "neoforge", "format": "D", "values": {
+        **_MC_263, "loader_version": "[1,)", "loader_range": "[26.3.0.4-beta,)", "tacz_range": "[1.1.8,)"}},
+    "26.3-forge": {"loader": "forge", "format": "D", "values": {
+        **_MC_263, "loader_version": "[0,)", "loader_range": "[66,)", "tacz_range": "[1.1.8,)",
+        "pack_formats": '"min_format": [88, 0], "max_format": [107, 1]'}},
+    "26.3-fabric": {"loader": "fabric", "format": "D", "values": {
+        "minecraft_range": ">=26.3 <26.4", "loader_range": ">=0.15.0", "tacz_range": ">=1.1.8"}},
 }
 
 # Tags that no TaCZ version uses in its own recipes: written as a plain item in every format.
@@ -85,16 +110,42 @@ def java_files(folder):
 
 
 def compile_loader(loader):
+    """Compile the common code and one loader's entry class once per run; return the class folder."""
+    classes_out = WORK / f"classes-{loader}"
+    if classes_out.exists():
+        return classes_out
     javac = find_javac()
     stubs_out = WORK / "stubs"
-    classes_out = WORK / f"classes-{loader}"
-    for folder in (stubs_out, classes_out):
-        shutil.rmtree(folder, ignore_errors=True)
-        folder.mkdir(parents=True)
-    run([javac, "--release", "17", "-d", str(stubs_out)] + java_files(MV / "compile-stubs"))
+    if not stubs_out.exists():
+        stubs_out.mkdir(parents=True)
+        run([javac, "--release", "17", "-d", str(stubs_out)] + java_files(MV / "compile-stubs"))
+    classes_out.mkdir(parents=True)
     run([javac, "--release", "17", "-cp", str(stubs_out), "-d", str(classes_out)]
         + java_files(MV / "loaders" / "common") + java_files(MV / "loaders" / loader))
     return classes_out
+
+
+def fill_template(text, values):
+    """Replace ${name} placeholders; fail on any placeholder without a value."""
+    for name, value in values.items():
+        text = text.replace("${" + name + "}", value)
+    if "${" in text:
+        start = text.index("${")
+        raise ValueError(f"no value for {text[start:text.index('}', start) + 1]}")
+    return text
+
+
+def loader_metadata(name, spec):
+    """Yield (path inside the jar, text) for every metadata file of the target's loader."""
+    folder = MV / "loaders" / spec["loader"]
+    values = {"version": VERSION, **spec["values"]}
+    for path in sorted(folder.rglob("*")):
+        if path.is_file() and path.suffix != ".java":
+            try:
+                text = fill_template(path.read_text(encoding="utf-8"), values)
+            except ValueError as error:
+                sys.exit(f"{name}: {path.name}: {error}")
+            yield path.relative_to(folder).as_posix(), text
 
 
 def run(cmd):
@@ -134,9 +185,19 @@ def convert_recipe(text, fmt):
     return json.dumps(recipe, indent=2) + "\n"
 
 
+def pack_meta(fmt):
+    """gunpack.meta.json, with the supported Minecraft version for formats whose TaCZ reads it."""
+    data = (RES / "gunpack.meta.json").read_bytes()
+    if "minecraft" not in FORMATS[fmt]:
+        return data
+    meta = json.loads(data)
+    meta.setdefault("dependencies", {})["minecraft"] = FORMATS[fmt]["minecraft"]
+    return (json.dumps(meta, indent=2) + "\n").encode("utf-8")
+
+
 def pack_files(fmt):
     """Yield (path inside the pack, bytes) for every file of the gun pack in the given format."""
-    yield "gunpack.meta.json", (RES / "gunpack.meta.json").read_bytes()
+    yield "gunpack.meta.json", pack_meta(fmt)
     recipe_dir = f"data/{MOD_ID}/{FORMATS[fmt]['recipe_dir']}/"
     for top in ("assets", "data"):
         base = RES / top / MOD_ID
@@ -263,10 +324,8 @@ def build_target(name, spec, content):
     jar_path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(jar_path, "w", zipfile.ZIP_DEFLATED) as jar:
         jar.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\n")
-        for path in sorted((MV / "targets" / name).rglob("*")):
-            if path.is_file():
-                text = path.read_text(encoding="utf-8").replace("${version}", VERSION)
-                jar.writestr(path.relative_to(MV / "targets" / name).as_posix(), text)
+        for rel, text in loader_metadata(name, spec):
+            jar.writestr(rel, text)
         for path in sorted(classes.rglob("*.class")):
             jar.write(path, path.relative_to(classes).as_posix())
         jar.write(RES / "logo.png", "logo.png")
@@ -283,11 +342,18 @@ def check_jar(jar_path, spec, content):
     problems = []
     with zipfile.ZipFile(jar_path) as jar:
         names = set(jar.namelist())
-        required = ["me/xjqsh/Fallout.class", "me/xjqsh/PackExporter.class", "logo.png",
+        meta_name = LOADERS[spec["loader"]]["meta"]
+        required = ["me/xjqsh/Fallout.class", "me/xjqsh/PackExporter.class", "logo.png", meta_name,
                     f"{PACK_DIR}/gunpack.meta.json", f"{PACK_DIR}.index"]
-        if spec["loader"] == "neoforge":
-            required.append("META-INF/neoforge.mods.toml")
         problems += [f"missing {r}" for r in required if r not in names]
+        others = [loader["meta"] for loader in LOADERS.values() if loader["meta"] != meta_name]
+        problems += [f"metadata of another loader: {o}" for o in others if o in names]
+        if meta_name in names:
+            problems += check_metadata(meta_name, jar.read(meta_name).decode("utf-8"), spec)
+        for extra in LOADERS[spec["loader"]]["extra"]:
+            problems += check_pack_mcmeta(jar.read(extra)) if extra in names else [f"missing {extra}"]
+        if "pack.mcmeta" in names and "pack.mcmeta" not in LOADERS[spec["loader"]]["extra"]:
+            problems.append("pack.mcmeta in a loader that does not use it")
         packed = {n[len(PACK_DIR) + 1:] for n in names if n.startswith(f"{PACK_DIR}/") and not n.endswith("/")}
         if packed != {rel for rel, _ in content_files(content)}:
             problems.append(f"pack in jar differs from content folder {content.name}")
@@ -296,9 +362,32 @@ def check_jar(jar_path, spec, content):
             if set(listed) != packed or len(listed) != len(packed):
                 problems.append(f"index lists {len(listed)} files, jar holds {len(packed)}")
         problems += [f"stub packaged: {n}" for n in names if n.startswith(("com/tacz/", "net/"))]
-        meta = jar.read(next(n for n in names if n.endswith("mods.toml"))).decode()
-        if "${version}" in meta:
-            problems.append("version placeholder not replaced")
+    return problems
+
+
+def check_pack_mcmeta(data):
+    """Return problems with pack.mcmeta: valid JSON with a pack section that names its formats."""
+    try:
+        pack = json.loads(data.decode("utf-8")).get("pack", {})
+    except ValueError as error:
+        return [f"pack.mcmeta: invalid JSON ({error})"]
+    if "pack_format" not in pack and "min_format" not in pack:
+        return ["pack.mcmeta: no pack format"]
+    return []
+
+
+def check_metadata(meta_name, text, spec):
+    """Return problems with a loader metadata file: placeholders left, wrong mod id, version or ranges."""
+    problems = [f"{meta_name}: placeholder not replaced"] if "${" in text else []
+    expected = [MOD_ID, VERSION] + [v for k, v in spec["values"].items() if k != "pack_formats"]
+    if meta_name.endswith(".json"):
+        try:
+            meta = json.loads(text)
+        except ValueError as error:
+            return problems + [f"{meta_name}: invalid JSON ({error})"]
+        if meta.get("entrypoints", {}).get("preLaunch") != ["me.xjqsh.Fallout"]:
+            problems.append(f"{meta_name}: preLaunch entrypoint missing")
+    problems += [f"{meta_name}: {value} missing" for value in expected if f'"{value}"' not in text]
     return problems
 
 
@@ -316,6 +405,7 @@ def main():
     if unknown:
         sys.exit(f"unknown target {', '.join(unknown)}; known: content, {', '.join(TARGETS)}")
     targets = [a for a in args if a in TARGETS] if args else list(TARGETS)
+    shutil.rmtree(WORK, ignore_errors=True)
     failed_formats = set()
     for fmt in FORMATS:
         folder = write_content(fmt, CONTENT / fmt)

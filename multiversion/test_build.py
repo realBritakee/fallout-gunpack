@@ -86,6 +86,15 @@ class PackFiles(unittest.TestCase):
             self.assertTrue(all(rel.startswith(f"data/tacz_fallout/{folder}/") for rel in recipes), fmt)
 
 
+class PackMeta(unittest.TestCase):
+    def test_only_format_c_declares_minecraft_1_21_1(self):
+        for fmt in build.FORMATS:
+            meta = json.loads(build.pack_meta(fmt))
+            self.assertEqual(meta["namespace"], "tacz_fallout", fmt)
+            expected = "[1.21.1]" if fmt == "C" else None
+            self.assertEqual(meta.get("dependencies", {}).get("minecraft"), expected, fmt)
+
+
 class CheckContent(unittest.TestCase):
     def test_real_content_passes_and_broken_recipe_fails(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -94,6 +103,38 @@ class CheckContent(unittest.TestCase):
             recipe = folder / "data/tacz_fallout/recipes/ammo/10mm.json"
             recipe.write_text('{"materials": [', encoding="utf-8")
             self.assertTrue(build.check_content(folder, "B"))
+
+
+class Metadata(unittest.TestCase):
+    def test_every_target_fills_its_template_and_passes_the_check(self):
+        for name, spec in build.TARGETS.items():
+            files = dict(build.loader_metadata(name, spec))
+            meta_name = build.LOADERS[spec["loader"]]["meta"]
+            extra = build.LOADERS[spec["loader"]]["extra"]
+            self.assertEqual(sorted(files), sorted([meta_name] + extra), name)
+            self.assertEqual(build.check_metadata(meta_name, files[meta_name], spec), [], name)
+            for name_extra in extra:
+                self.assertEqual(build.check_pack_mcmeta(files[name_extra].encode()), [], name)
+
+    def test_pack_mcmeta_without_format_is_reported(self):
+        self.assertTrue(build.check_pack_mcmeta(b'{"pack": {"description": "x"}}'))
+        self.assertTrue(build.check_pack_mcmeta(b'{"pack": '))
+
+    def test_missing_value_is_rejected(self):
+        with self.assertRaises(ValueError):
+            build.fill_template('version = "${version}" mc = "${minecraft_range}"', {"version": "1"})
+
+    def test_wrong_range_and_missing_entrypoint_are_reported(self):
+        spec = build.TARGETS["26.3-fabric"]
+        text = dict(build.loader_metadata("26.3-fabric", spec))["fabric.mod.json"]
+        broken = text.replace(">=26.3 <26.4", ">=1.21.1").replace('"preLaunch"', '"main"')
+        self.assertEqual(len(build.check_metadata("fabric.mod.json", broken, spec)), 2)
+
+    def test_every_loader_has_an_entry_class_and_metadata(self):
+        for loader, info in build.LOADERS.items():
+            folder = build.MV / "loaders" / loader
+            self.assertTrue((folder / "me/xjqsh/Fallout.java").exists(), loader)
+            self.assertTrue((folder / info["meta"]).exists(), loader)
 
 
 if __name__ == "__main__":

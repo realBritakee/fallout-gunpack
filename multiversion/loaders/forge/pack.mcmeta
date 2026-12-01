@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "description": "Fallout Gunpack resources",
+    ${pack_formats}
+  }
+}

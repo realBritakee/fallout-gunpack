@@ -4,6 +4,24 @@ All notable changes to the Fallout Gunpack NeoForge port will be documented in t
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-01 - all loaders for 1.21.1 and 26.3
+
+### Added
+- Forge and Fabric jars for 1.21.1 and 26.3, plus a 1.21.1 NeoForge jar built the same way: six jars from one command, all confirmed in game by Chris.
+- Entry classes in [multiversion/loaders/forge](multiversion/loaders/forge) and [multiversion/loaders/fabric](multiversion/loaders/fabric) (Fabric runs in `preLaunch`, before TaCZ starts).
+- One metadata template per loader, filled per target from `TARGETS` in [multiversion/build.py](multiversion/build.py); the jar check verifies metadata, ranges and `pack.mcmeta`. 18 unit tests.
+
+### Changed
+- `multiversion/targets/` was replaced by the loader templates; the 26.3 NeoForge metadata stayed byte-identical.
+
+### Fixed
+- 1.21.1 Forge "failed to load a valid ResourcePackInfo": Forge jars now carry `pack.mcmeta`; confirmed in game.
+- TaCZ 1.2.0 chat warning "do not declare support for Minecraft 1.21.1": format C now declares `[1.21.1]` in `gunpack.meta.json`; confirmed in game.
+
+### Open
+- TaCZ Fabric shoot/aim keys clash with break/place on the main mouse buttons (TaCZ issue; side buttons work).
+- Next: Step 4, older versions (1.20.1, 1.19.2, 1.18.2). Nothing committed yet.
+
 ## [Unreleased] - 2026-12-01 - content for every TaCZ format
 
 ### Added

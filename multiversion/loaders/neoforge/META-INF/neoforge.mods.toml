@@ -1,0 +1,36 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version}"
+license = "All Rights Reserved"
+issueTrackerURL = "https://github.com/realBritakee/fallout-gunpack/issues"
+
+[[mods]]
+modId = "tacz_fallout"
+version = "${version}"
+displayName = "Fallout Gunpack"
+authors = "LesRaisins Studio, Britakee"
+logoFile = "logo.png"
+description = '''
+Fallout-themed gun pack for TaCZ (Timeless and Classics: Zero)
+[Unofficial] port by Britakee
+'''
+
+[[dependencies.tacz_fallout]]
+modId = "neoforge"
+type = "required"
+versionRange = "${loader_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.tacz_fallout]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.tacz_fallout]]
+modId = "tacz"
+type = "required"
+versionRange = "${tacz_range}"
+ordering = "AFTER"
+side = "BOTH"
