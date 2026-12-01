@@ -1,8 +1,25 @@
 # Changelog
-All notable changes to the Fallout Gunpack NeoForge port will be documented in this file.
+All notable changes to the Fallout Gunpack port will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.2.0] - 2026-12-01 - every TaCZ version
+
+Summary of the four Unreleased entries below, written as the release notes.
+
+### Added
+- Jars for Forge 1.18.2, 1.19.2 and 1.20.1, NeoForge 1.21.1 and 26.3, and Fabric (also Quilt) 1.20.1, 1.21.1 and 26.3: 8 jars from one shared pack, each confirmed in game by Chris.
+- Settings in `config/tacz_fallout-startup.toml`: pack on/off, gun/ammo/scope recipes on/off, close-range damage per gun and one damage multiplier. On NeoForge they show in the Dungeon Configs menu (Dungeon Config or Almanac, neither required); English and German names.
+- [README.md](README.md): version table with jar names and the TaCZ each needs, crafting per TaCZ version (1.1.4 crafts everything at the Gun Smith Table, read from its jar), how to change damage.
+
+### Changed
+- The mod keeps its own copy of the pack in `<game>/tacz/fallout_gunpack` and rewrites it at every start from the settings.
+- Forge is supported up to 1.20.1 only; 1.21.1 and newer use NeoForge or Fabric.
+
+### Open
+- Release not published yet: needs the `v0.2.0` GitHub release (Step 7). CurseForge accepting `26.3` and the TaCZ dependency slugs is unverified until then.
+- Unverified: a server's settings reaching players in multiplayer.
 
 ## [Unreleased] - 2026-12-01 - settings
 
@@ -149,6 +166,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Version History Summary
 
+- **0.2.0** - Every TaCZ version (Forge, NeoForge, Fabric, 1.18.2 to 26.3) and settings
+- **0.1.2** - Craftable ammo, balanced damage, pack info
 - **0.1.1** - Bug fixes and recipe additions
 - **0.1.0** - Initial NeoForge port release
 

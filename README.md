@@ -1,4 +1,4 @@
-# [Unofficial] NeoForge Port of LesRaisins Studio's Fallout-themed [TACZ] Fallout Gunpack
+# [Unofficial] Port of LesRaisins Studio's Fallout-themed [TACZ] Fallout Gunpack for every TaCZ version
 
 **DO NOT REPORT ANY BUGS WITH THIS PORT TO THE ORIGINAL DEVS!** Report bugs here in this project's issues tab.
 
@@ -12,20 +12,31 @@ Fallout Gunpack is a Fallout 4 themed TaCZ addon mod featuring elaborate wastela
 ## Dependencies & Installation
 ![Dependency info](https://q1.boheurl.com/lesraisins/i/2025/01/08/fallout_dependency.png)
 
-- Place the `.jar` file in your `mods` folder **(not** tacz gunpack path).
-- Requires **TaCZ 1.1.6+** for **Minecraft 1.21.1** (NeoForge loader).
+- Download the jar for your Minecraft version and loader and place it in your `mods` folder **(not** the tacz gunpack folder).
+- Install the matching TaCZ from the table. Quilt players use the Fabric jar.
+- At every start the mod keeps its own copy of the pack up to date in `<game folder>/tacz/fallout_gunpack`, where every TaCZ version reads gun packs. Do not edit files there: they are rewritten at the next start. Use the settings below instead.
 
-| Minecraft | Addon Version | TaCZ Version |
-|-----------|---------------|--------------|
-| 1.21.1    | 0.1.2         | 1.2.0+       |
+| Minecraft | Loader | Jar | Needs TaCZ |
+|---|---|---|---|
+| 1.18.2 | Forge | `tacz_fallout-0.2.0+mc1.18.2-forge.jar` | TaCZ 1.1.4+ |
+| 1.19.2 | Forge | `tacz_fallout-0.2.0+mc1.19.2-forge.jar` | TaCZ 1.1.4+ |
+| 1.20.1 | Forge | `tacz_fallout-0.2.0+mc1.20.1-forge.jar` | TaCZ 1.1.8+ |
+| 1.20.1 | Fabric, Quilt | `tacz_fallout-0.2.0+mc1.20.1-fabric.jar` | TaCZ Reforged (Fabric) 1.1.8+ |
+| 1.21.1 | NeoForge | `tacz_fallout-0.2.0+mc1.21.1-neoforge.jar` | TaCZ 1.2.0+ |
+| 1.21.1 | Fabric, Quilt | `tacz_fallout-0.2.0+mc1.21.1-fabric.jar` | TaCZ Reforged (Fabric) 1.1.8+ |
+| 26.3 | NeoForge | `tacz_fallout-0.2.0+mc26.3-neoforge.jar` | TaCZ Reforged 1.1.8+ |
+| 26.3 | Fabric, Quilt | `tacz_fallout-0.2.0+mc26.3-fabric.jar` | TaCZ Reforged (Fabric) 1.1.8+ |
+
+Forge is supported up to 1.20.1; from 1.21.1 on use NeoForge or Fabric. Versions up to 0.1.2 were for 1.21.1 NeoForge only.
 
 ## Crafting
 - **Guns** are crafted at the TaCZ **Gun Smith Table**.
 - **Ammo** (10mm, Fusion Cell, 2mm EC) is crafted at the TaCZ **Ammo Workbench**: 10mm is in the *Personal Defense Cartridges* tab, Fusion Cells and 2mm EC are in the *Large Caliber & Specialized* tab.
 - The **DZJ-08 Scope** is crafted at the TaCZ **Attachment Workbench**.
+- On 1.18.2 and 1.19.2 (TaCZ 1.1.4) there are no separate workbenches: guns, ammo and the scope are all crafted at the **Gun Smith Table**.
 
 ## Settings
-All settings are in `config/tacz_fallout-startup.toml` and take effect after a restart. On NeoForge they also show in the **Dungeon Configs** menu (from Dungeon Config or Almanac) under "Fallout Gunpack".
+All settings are in `config/tacz_fallout-startup.toml` and take effect after a restart. On NeoForge they also show in the **Dungeon Configs** menu (from Dungeon Config or Almanac) under "Fallout Gunpack"; neither mod is required. On Forge and Fabric, edit the file with a text editor.
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -36,12 +47,21 @@ All settings are in `config/tacz_fallout-startup.toml` and take effect after a r
 
 Invalid values fall back to their default. Melee damage is not changed.
 
+### Changing gun damage
+1. Open the settings: the **Dungeon Configs** menu on NeoForge, or `config/tacz_fallout-startup.toml` (the file appears after the first start).
+2. Under **Damage**, set the close-range damage of a gun, for example the 10mm Pistol from `11` to `20`, or raise `multiplier` to make every Fallout gun stronger (`2.0` doubles all of them).
+3. Restart the game. The gun tooltip shows the new value.
+
+On a server, change the server's file; TaCZ sends gun data from the server to players. Whether this reaches players in every version is not tested yet.
+
 ## Credits & Notes
 **Original Author:** LesRaisins Studio (creator of the original Fallout Gunpack)  
 **Port Author:** Britakee
 
-**Publishing Note:** Original TaCZ dev has explicitly approved publishing this NeoForge port: "it's ok to create the project and release it yourself... you can add me as the 'original author' or under any other appropriate role."
+**Publishing Note:** Original TaCZ dev has explicitly approved publishing this port: "it's ok to create the project and release it yourself... you can add me as the 'original author' or under any other appropriate role."
 
-**Important Note from Original Devs:** The previous approach of extracting JAR contents directly into the tacz folder is not ideal. This port uses a unified packaging process with lowcodefml (similar to the latest Delta Force Melee Pack).
+**How it is packaged:** the pack ships as one normal mod jar per Minecraft version and loader, so players never copy files by hand. The jar puts the pack where each TaCZ version reads it and keeps it in step with the settings.
+
+**Known issue (TaCZ, not this pack):** on TaCZ Fabric 1.21.1, shooting and aiming do nothing while they share the left/right mouse button with break/place; binding them to other buttons works.
 
 ![Credits image](https://s1.directupload.eu/images/260101/sq85hf22.png)
