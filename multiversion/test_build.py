@@ -180,9 +180,30 @@ class PublishMatrix(unittest.TestCase):
             spec = build.TARGETS[entry["target"]]
             self.assertIn(entry["game_versions"], spec["values"]["minecraft_range"], entry["target"])
 
+    def test_tag_decides_upload_and_type(self):
+        v = build.VERSION
+        self.assertEqual(build.release_info(f"v{v}"), {"publish": True, "version_type": "release", "suffix": ""})
+        self.assertEqual(build.release_info(f"v{v}-beta.2"),
+                         {"publish": True, "version_type": "beta", "suffix": "-beta.2"})
+        self.assertEqual(build.release_info(f"v{v}-alpha.1")["version_type"], "alpha")
+        self.assertFalse(build.release_info(f"v{v}-test.3")["publish"])
+
+    def test_wrong_tags_are_rejected(self):
+        for tag in ("v9.9.9", f"{build.VERSION}", f"v{build.VERSION}-rc.1", f"v{build.VERSION}-beta",
+                    f"v{build.VERSION}-beta.1x"):
+            with self.assertRaises(ValueError, msg=tag):
+                build.release_info(tag)
+
+    def test_prerelease_versions_differ_from_the_release(self):
+        beta = {e["version"] for e in build.publish_matrix("-beta.1")["include"]}
+        release = {e["version"] for e in build.publish_matrix()["include"]}
+        self.assertFalse(beta & release)
+        self.assertIn(f"{build.VERSION}-beta.1+mc26.3-fabric", beta)
+
     def test_workflow_uses_the_matrix_and_the_release_tag_check(self):
         workflow = (build.ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
-        for needed in ("build.py publish-matrix", "build.py version", "matrix.file", "matrix.dependencies",
+        for needed in ("build.py release-info", "outputs.publish == 'true'", "outputs.version_type",
+                       "matrix.file", "matrix.dependencies",
                        "secrets.MODRINTH_TOKEN", "secrets.CURSEFORGE_TOKEN", "unittest discover multiversion"):
             self.assertIn(needed, workflow)
 

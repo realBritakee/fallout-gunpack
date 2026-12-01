@@ -5,6 +5,8 @@ Usage:  python multiversion/build.py                  content for all formats, a
         python multiversion/build.py 26.3-neoforge    content for all formats, one jar
         python multiversion/build.py version          print the mod version
         python multiversion/build.py publish-matrix   print the upload list for .github/workflows/release.yml
+        python multiversion/build.py release-info v0.2.0-beta.1
+                                                      upload yes/no, release type and upload list for a tag
 Tests:  python -m unittest discover multiversion
 
 Output: build/multiversion/content/<format>/          the gun pack in format A, B, C or D
@@ -13,6 +15,7 @@ Exits non-zero if a build or a check fails.
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -421,24 +424,42 @@ def check_metadata(meta_name, text, spec):
 
 # ---------------------------------------------------------------- publishing
 
-def publish_entry(name, spec):
+TAG_PATTERN = re.compile(r"v(?P<version>\d+\.\d+\.\d+)(?:-(?P<kind>alpha|beta|test)\.(?P<number>\d+))?")
+
+
+def release_info(tag):
+    """Read a release tag: v<version> uploads a release, -beta.N / -alpha.N a beta / alpha, -test.N nothing.
+
+    Raise ValueError for any other tag or a version that differs from VERSION.
+    """
+    match = TAG_PATTERN.fullmatch(tag)
+    if not match:
+        raise ValueError(f"tag {tag} is not v{VERSION}, v{VERSION}-beta.N, -alpha.N or -test.N")
+    if match["version"] != VERSION:
+        raise ValueError(f"tag {tag} does not match the mod version {VERSION}")
+    kind = match["kind"] or "release"
+    suffix = f"-{kind}.{match['number']}" if match["kind"] else ""
+    return {"publish": kind != "test", "version_type": kind, "suffix": suffix}
+
+
+def publish_entry(name, spec, suffix=""):
     """Return the mc-publish values of one target: one upload per jar, with its own version and loaders."""
     game_version = name.split("-", 1)[0]
     loader_name = LOADER_NAMES[spec["loader"]]
     return {
         "target": name,
         "file": jar_name(name),
-        "name": f"Fallout Gunpack {VERSION} ({game_version} {loader_name})",
-        "version": f"{VERSION}+mc{name}",
+        "name": f"Fallout Gunpack {VERSION}{suffix} ({game_version} {loader_name})",
+        "version": f"{VERSION}{suffix}+mc{name}",
         "game_versions": game_version,
         "loaders": "\n".join(PUBLISH_LOADERS[spec["loader"]]),
         "dependencies": TACZ_DEPENDENCY[TARGET_TACZ[name]],
     }
 
 
-def publish_matrix():
+def publish_matrix(suffix=""):
     """The GitHub Actions matrix for the release workflow, one entry per target."""
-    return {"include": [publish_entry(name, spec) for name, spec in TARGETS.items()]}
+    return {"include": [publish_entry(name, spec, suffix) for name, spec in TARGETS.items()]}
 
 
 def report(label, problems):
@@ -453,6 +474,15 @@ def main():
     args = sys.argv[1:]
     if args == ["version"]:
         print(VERSION)
+        return
+    if args[:1] == ["release-info"] and len(args) == 2:
+        try:
+            info = release_info(args[1])
+        except ValueError as error:
+            sys.exit(str(error))
+        print(f"publish={str(info['publish']).lower()}")
+        print(f"version_type={info['version_type']}")
+        print(f"matrix={json.dumps(publish_matrix(info['suffix']))}")
         return
     if args == ["publish-matrix"]:
         print(json.dumps(publish_matrix()))

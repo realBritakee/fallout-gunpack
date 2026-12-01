@@ -1,6 +1,8 @@
 # Builds every jar and uploads each one to Modrinth, CurseForge and the GitHub release.
-# Publishing a GitHub release with the tag v<version> (the VERSION in multiversion/build.py) starts it.
-# "Run workflow" on the Actions tab only builds and checks the jars (a dry run, nothing is uploaded).
+# Publishing a GitHub release starts it; its tag decides what happens (<version> = VERSION in multiversion/build.py):
+#   v<version>          upload as release        v<version>-beta.N   upload as beta
+#   v<version>-alpha.N  upload as alpha          v<version>-test.N   build and check only, no upload
+# Any other tag fails before uploading. "Run workflow" on the Actions tab is a dry run like -test.N.
 # Needs the repository secrets MODRINTH_TOKEN and CURSEFORGE_TOKEN.
 name: Release
 
@@ -20,7 +22,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     outputs:
-      matrix: ${{ steps.matrix.outputs.matrix }}
+      publish: ${{ steps.release.outputs.publish }}
+      version_type: ${{ steps.release.outputs.version_type }}
+      matrix: ${{ steps.release.outputs.matrix }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -30,21 +34,15 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Check that the release tag matches the mod version
-        if: github.event_name == 'release'
+      - name: Read the release tag
+        id: release
         run: |
-          expected="v$(python multiversion/build.py version)"
-          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
-            echo "::error::Release tag $GITHUB_REF_NAME does not match the mod version $expected"
-            exit 1
-          fi
+          if [ "$GITHUB_EVENT_NAME" = "release" ]; then tag="$GITHUB_REF_NAME"; else tag="v$(python multiversion/build.py version)-test.0"; fi
+          python multiversion/build.py release-info "$tag" | tee -a "$GITHUB_OUTPUT"
       - name: Unit tests
         run: python -m unittest discover multiversion
       - name: Build and check all jars
         run: python multiversion/build.py
-      - name: List the uploads
-        id: matrix
-        run: echo "matrix=$(python multiversion/build.py publish-matrix)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v5
         with:
           name: jars
@@ -53,7 +51,7 @@ jobs:
 
   publish:
     needs: build
-    if: github.event_name == 'release'
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -69,7 +67,7 @@ jobs:
           files: jars/${{ matrix.file }}
           name: ${{ matrix.name }}
           version: ${{ matrix.version }}
-          version-type: ${{ github.event.release.prerelease && 'beta' || 'release' }}
+          version-type: ${{ needs.build.outputs.version_type }}
           changelog: ${{ github.event.release.body }}
           game-versions: ${{ matrix.game_versions }}
           loaders: ${{ matrix.loaders }}
