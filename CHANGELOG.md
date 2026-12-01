@@ -4,6 +4,23 @@ All notable changes to the Fallout Gunpack NeoForge port will be documented in t
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-01 - content for every TaCZ format
+
+### Added
+- [multiversion/build.py](multiversion/build.py) writes the gun pack in all four content formats (A: 1.18.2/1.19.2, B: 1.20.1, C: 1.21.1, D: 26.3) into `build/multiversion/content/<format>/`, from the one source in `src/main/resources`.
+- Content check per format: recipe folder, ingredient style, `group`, only tags the TaCZ jars of that format use, every JSON valid (comments allowed, as TaCZ reads them). Jars are packed from the checked content.
+- [multiversion/test_build.py](multiversion/test_build.py): 12 unit tests, run with `python -m unittest discover multiversion`.
+
+### Changed
+- `c:slimeballs` is written as `minecraft:slime_ball` in every format, because no TaCZ version uses that tag in its own recipes.
+- The 26.3 NeoForge jar is unchanged in content (same files and bytes as before, only the index order differs).
+
+### Did not work
+- The first check run failed on gun and display JSON with `//` comments; the check now strips comments like TaCZ's lenient reader.
+
+### Open
+- Formats A and B are only checked by the script, not loaded in a game yet (Step 4, unverified). Next: Step 3, all loaders for 1.21.1 and 26.3.
+
 ## [0.1.2] - 2026-12-01
 
 ### Fixed
