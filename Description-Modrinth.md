@@ -35,6 +35,24 @@ Modrinth: paste this file into the description field. (CurseForge uses Descripti
 <p>Unofficial port of LesRaisins Studio's Fallout-themed <b>[TACZ] Fallout Gunpack</b>, now for every TaCZ version. Fallout 4 themed weapons for the wasteland, plus a few colorful favorites.</p>
 <p><b>Please do not report bugs with this port to the original developers.</b> Use the Report Bugs button above instead.</p>
 
+<h3>Weapons</h3>
+<table align="center">
+<tr>
+<td align="center" valign="bottom"><img src="https://raw.githubusercontent.com/realBritakee/fallout-gunpack/mc_1211/docs/guns/10mm_pistol.png" alt="10mm Pistol" height="150"><br><b>10mm Pistol</b></td>
+<td align="center" valign="bottom"><img src="https://raw.githubusercontent.com/realBritakee/fallout-gunpack/mc_1211/docs/guns/laser_pistol.png" alt="Laser Pistol" height="150"><br><b>Laser Pistol</b></td>
+<td align="center" valign="bottom"><img src="https://raw.githubusercontent.com/realBritakee/fallout-gunpack/mc_1211/docs/guns/x26.png" alt="X26 Taser" height="150"><br><b>X26 Taser</b></td>
+</tr>
+<tr>
+<td align="center" valign="bottom"><img src="https://raw.githubusercontent.com/realBritakee/fallout-gunpack/mc_1211/docs/guns/assault_rifle.png" alt="Assault Rifle" height="150"><br><b>Assault Rifle</b></td>
+<td align="center" valign="bottom"><img src="https://raw.githubusercontent.com/realBritakee/fallout-gunpack/mc_1211/docs/guns/laser_rifle.png" alt="Laser Rifle" height="150"><br><b>Laser Rifle</b></td>
+<td align="center" valign="bottom"><img src="https://raw.githubusercontent.com/realBritakee/fallout-gunpack/mc_1211/docs/guns/gauss_rifle.png" alt="Gauss Rifle" height="150"><br><b>Gauss Rifle</b></td>
+</tr>
+<tr>
+<td align="center" valign="bottom" colspan="2"><img src="https://raw.githubusercontent.com/realBritakee/fallout-gunpack/mc_1211/docs/guns/dzj08.png" alt="DZJ-08 Rocket Launcher" height="150"><br><b>DZJ-08 Rocket Launcher</b></td>
+<td align="center" valign="bottom"><img src="https://raw.githubusercontent.com/realBritakee/fallout-gunpack/mc_1211/docs/guns/qlz87.png" alt="QLZ87 Grenade Launcher" height="150"><br><b>QLZ87 Grenade Launcher</b></td>
+</tr>
+</table>
+
 <h3>Features</h3>
 <ul>
 <li><b>8 weapons:</b> 10mm Pistol, Assault Rifle, Laser Pistol, Laser Rifle, Gauss Rifle, X26 Taser, DZJ-08 Rocket Launcher, QLZ87 Grenade Launcher</li>
