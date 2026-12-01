@@ -3,6 +3,8 @@
   "tacz_fallout.configuration.general.tooltip": "Switch the whole gun pack on or off. Every change takes effect after a restart.",
   "tacz_fallout.configuration.general.enabled": "Gun pack on",
   "tacz_fallout.configuration.general.enabled.tooltip": "Load the Fallout gun pack. Off removes the pack from the tacz folder at the next start.",
+  "tacz_fallout.configuration.general.attachments": "Attachments",
+  "tacz_fallout.configuration.general.attachments.tooltip": "Allow TaCZ attachments (sights, muzzles, magazines, stocks) on the Fallout guns. Off leaves the guns without attachments.",
 
   "tacz_fallout.configuration.recipes": "Recipes",
   "tacz_fallout.configuration.recipes.tooltip": "Which Fallout recipes the gun smith table offers. Takes effect after a restart.",

@@ -108,6 +108,29 @@ class CheckContent(unittest.TestCase):
             recipe.write_text('{"materials": [', encoding="utf-8")
             self.assertTrue(build.check_content(folder, "B"))
 
+    def test_attachment_lists_exist_for_every_gun_with_open_slots_in_every_format(self):
+        with_slots = [g for g in build.gun_ids() if build.load_json(
+            (build.SOURCE_GUNS / f"{g}_data.json").read_bytes()).get("allow_attachment_types")]
+        self.assertEqual(with_slots, ["10mm_pistol", "assault_rifle", "gauss_rifle", "laser_pistol", "laser_rifle"])
+        for fmt in build.FORMATS:
+            names = {rel for rel, _ in build.pack_files(fmt)}
+            for gun in with_slots:
+                self.assertIn(f"{build.ATTACHMENT_TAGS_DIR}{gun}.json", names, (fmt, gun))
+            for gun in set(build.gun_ids()) - set(with_slots):
+                self.assertNotIn(f"{build.ATTACHMENT_TAGS_DIR}{gun}.json", names, (fmt, gun))
+
+    def test_check_reports_missing_unknown_and_stray_attachment_lists(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = build.write_content("C", Path(temp) / "C")
+            tags = folder / build.ATTACHMENT_TAGS_DIR
+            (tags / "laser_rifle.json").unlink()
+            (tags / "gauss_rifle.json").write_text('["#tacz:made_up"]', encoding="utf-8")
+            (tags / "x26.json").write_text('["#tacz:muzzle"]', encoding="utf-8")
+            problems = "\n".join(build.check_content(folder, "C"))
+            self.assertIn("laser_rifle: has open attachment slots but no", problems)
+            self.assertIn("gauss_rifle: allow_attachments names unknown tags ['#tacz:made_up']", problems)
+            self.assertIn("x26: has an allow_attachments list but no open attachment slots", problems)
+
 
 class Metadata(unittest.TestCase):
     def test_every_target_fills_its_template_and_passes_the_check(self):
@@ -286,19 +309,24 @@ class JavaSettings(unittest.TestCase):
         pack = game / "tacz" / "fallout_gunpack"
         gun_file = "data/tacz_fallout/data/guns/{}_data.json"
 
+        tags = pack / "data/tacz_fallout/tacz_tags/attachments/allow_attachments"
+
         self.tool("export", game)
         self.assertIn("multiplier = 1.0", config.read_text(encoding="utf-8"))
         for rel, path in build.content_files(self.content):
             self.assertEqual((pack / rel).read_bytes(), path.read_bytes(), rel)
+        self.assertTrue(list(tags.glob("*.json")))
 
         text = config.read_text(encoding="utf-8")
-        for key, value in (("guns", "false"), ("multiplier", "2.0"), ("10mm_pistol", "22.0"), ("ammo", "maybe")):
+        for key, value in (("guns", "false"), ("multiplier", "2.0"), ("10mm_pistol", "22.0"), ("ammo", "maybe"),
+                           ("attachments", "false")):
             text = re.sub(rf"(?m)^(\s*){key} = .*$", rf"\g<1>{key} = {value}", text)
         config.write_text(text, encoding="utf-8")
         result = self.tool("export", game)
         self.assertIn("recipes.ammo = maybe is not valid", result.stderr)
         self.assertFalse(list((pack / "data/tacz_fallout/recipes/gun").glob("*.json")))
         self.assertTrue(list((pack / "data/tacz_fallout/recipes/ammo").glob("*.json")))
+        self.assertFalse(list(tags.glob("*.json")))
         damage = {gun: build.load_json((pack / gun_file.format(gun)).read_bytes())["bullet"]["damage"]
                   for gun in ("10mm_pistol", "assault_rifle")}
         self.assertEqual(damage, {"10mm_pistol": 40, "assault_rifle": 14})

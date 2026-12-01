@@ -138,10 +138,7 @@
   // 开放的配件槽。未指定的槽位默认关闭。全部配件槽类型有:
   // scope, stock, muzzle, grip, laser, extended_mag
   "allow_attachment_types": [
-    "scope",
-    "stock",
-    "muzzle",
-    "extended_mag"
+    "scope"
   ],
   // 专属的配件属性
   "exclusive_attachments": {

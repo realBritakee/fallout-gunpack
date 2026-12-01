@@ -4,6 +4,19 @@ All notable changes to the Fallout Gunpack port will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-01 - attachments fit the guns (issue #2)
+
+### Added
+- Attachment lists `tacz_tags/attachments/allow_attachments/<gun>.json` for the 10mm Pistol, Assault Rifle, Laser Pistol, Laser Rifle and Gauss Rifle; TaCZ allows nothing on a gun without its list. Slot types in the gun data trimmed to match.
+- Setting `general.attachments` (default on, English and German texts); off leaves the lists out.
+- `build.py` checks that every gun with slots has a list naming only known tags; the settings test covers the new switch. 33 unit tests and the build for all 8 jars pass.
+
+### Fixed
+- Silenced shots of the 10mm Pistol and Assault Rifle were silent: their display files now name the existing silenced sounds (`silence`, `silence_3p`).
+
+### Open
+- Confirmed in game by Chris: attachments fit on NeoForge, Forge and Fabric (lists under `tacz_fallout` work), silenced sound correct. Setting off removes attachments on 26.3 NeoForge and 1.19.2 Forge (Chris). 0.2.1 is not released.
+
 ## [Unreleased] - 2026-12-01 - release 0.2.0 published, tidier file names
 
 ### Added

@@ -82,10 +82,7 @@
     "aim": 0.35
   },
   "allow_attachment_types": [
-    "scope",
-    "stock",
-    "muzzle",
-    "extended_mag"
+    "scope"
   ],
   "exclusive_attachments": {
     "tac:8x": {

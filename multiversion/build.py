@@ -114,6 +114,11 @@ _FORGE_TAGS = {"forge:dusts/glowstone", "forge:dusts/redstone", "forge:gems/amet
 _C_TAGS = {"c:dusts/glowstone", "c:dusts/redstone", "c:gems/amethyst", "c:gems/diamond", "c:gems/lapis",
            "c:gems/quartz", "c:glass_blocks", "c:gunpowders", "c:ingots/copper", "c:ingots/gold", "c:ingots/iron",
            "c:ingots/netherite", "c:leathers", "c:nuggets/iron", "c:rods/blaze", "minecraft:logs", "minecraft:wool"}
+# Attachment tags (tacz_tags/attachments) that exist in every TaCZ jar checked on 2026-12-01 (1.1.4, 1.1.8, 1.2.0, 26.3).
+# TaCZ allows an attachment on a gun only if the gun's allow_attachments list names it through such a tag.
+ATTACHMENT_TAGS_DIR = f"data/{MOD_ID}/tacz_tags/attachments/allow_attachments/"
+KNOWN_ATTACHMENT_TAGS = {"#tacz:pistol_sight", "#tacz:pistol_muzzle", "#tacz:light_extended_mag", "#tacz:scope_scope",
+                         "#tacz:scope_sight", "#tacz:muzzle", "#tacz:extended_mag", "#tacz:stock"}
 KNOWN_TAGS = {
     "A": _FORGE_TAGS,
     "B": _FORGE_TAGS | {"minecraft:wool"},
@@ -319,6 +324,28 @@ def check_content(folder, fmt):
                 problems.append(f"{rel}: slot texture {slot} missing")
     if recipes == 0:
         problems.append(f"no recipes in {recipe_dir}")
+    problems += check_attachment_tags(files)
+    return problems
+
+
+def check_attachment_tags(files):
+    """Every gun with open slots needs an allow_attachments list of known tags; no list for a gun without slots."""
+    problems = []
+    lists = {rel[len(ATTACHMENT_TAGS_DIR):-len(".json")]: path for rel, path in files
+             if rel.startswith(ATTACHMENT_TAGS_DIR) and rel.endswith(".json")}
+    for gun in gun_ids():
+        slots = load_json((SOURCE_GUNS / f"{gun}_data.json").read_bytes()).get("allow_attachment_types", [])
+        if slots and gun not in lists:
+            problems.append(f"{gun}: has open attachment slots but no {ATTACHMENT_TAGS_DIR}{gun}.json")
+        if not slots and gun in lists:
+            problems.append(f"{gun}: has an allow_attachments list but no open attachment slots")
+    for gun, path in lists.items():
+        if gun not in gun_ids():
+            problems.append(f"{gun}: allow_attachments list for an unknown gun")
+            continue
+        entries = load_json(path.read_bytes())
+        if not entries or not set(entries) <= KNOWN_ATTACHMENT_TAGS:
+            problems.append(f"{gun}: allow_attachments names unknown tags {sorted(set(entries) - KNOWN_ATTACHMENT_TAGS)}")
     return problems
 
 

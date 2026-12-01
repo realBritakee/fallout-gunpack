@@ -23,13 +23,15 @@ import java.util.stream.Stream;
  * TaCZ's own export API cannot read resources of other mods on newer loaders, so the mod does it itself.
  * The build writes an index file that lists every file of the pack.
  * The settings decide what is copied: the pack can be switched off (its folder is removed), recipes can be
- * left out, and gun files get the chosen damage.
+ * left out, the attachment lists can be left out, and gun files get the chosen damage.
  */
 public final class PackExporter {
     static final String JAR_ROOT = "/assets/tacz_fallout/custom/";
     static final String PACK_NAME = "fallout_gunpack";
     static final String GUN_DATA = "data/tacz_fallout/data/guns/";
     static final String GUN_DATA_END = "_data.json";
+    /** The per-gun lists of allowed attachments; TaCZ allows nothing on a gun without one. */
+    static final String ATTACHMENT_TAGS = "data/tacz_fallout/tacz_tags/attachments/allow_attachments/";
     static final Pattern RECIPE = Pattern.compile("data/tacz_fallout/recipes?/([^/]+)/.+");
 
     private PackExporter() {
@@ -91,7 +93,9 @@ public final class PackExporter {
         for (String file : readIndex()) {
             Path dest = target.resolve(file);
             String category = recipeCategory(file);
-            if (category != null && !settings.recipeEnabled(category)) {
+            boolean leftOut = category != null && !settings.recipeEnabled(category)
+                    || file.startsWith(ATTACHMENT_TAGS) && !settings.attachmentsEnabled();
+            if (leftOut) {
                 changed += Files.deleteIfExists(dest) ? 1 : 0;
             } else if (writeIfChanged(dest, content(file, settings))) {
                 changed++;

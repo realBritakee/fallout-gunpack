@@ -3,6 +3,8 @@
   "tacz_fallout.configuration.general.tooltip": "Schaltet das ganze Waffenpaket ein oder aus. Jede Änderung wirkt nach einem Neustart.",
   "tacz_fallout.configuration.general.enabled": "Waffenpaket an",
   "tacz_fallout.configuration.general.enabled.tooltip": "Lädt das Fallout-Waffenpaket. Aus entfernt das Paket beim nächsten Start aus dem tacz-Ordner.",
+  "tacz_fallout.configuration.general.attachments": "Aufsätze",
+  "tacz_fallout.configuration.general.attachments.tooltip": "Erlaubt TaCZ-Aufsätze (Visiere, Mündungen, Magazine, Schäfte) auf den Fallout-Waffen. Aus lässt die Waffen ohne Aufsätze.",
 
   "tacz_fallout.configuration.recipes": "Rezepte",
   "tacz_fallout.configuration.recipes.tooltip": "Welche Fallout-Rezepte der Waffenwerktisch anbietet. Wirkt nach einem Neustart.",

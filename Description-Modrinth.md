@@ -40,6 +40,7 @@ Modrinth: paste this file into the description field. (CurseForge uses Descripti
 <li><b>8 weapons:</b> 10mm Pistol, Assault Rifle, Laser Pistol, Laser Rifle, Gauss Rifle, X26 Taser, DZJ-08 Rocket Launcher, QLZ87 Grenade Launcher</li>
 <li><b>3 ammo types:</b> 10mm, Fusion Cell, 2mm EC</li>
 <li><b>1 attachment:</b> DZJ-08 Scope</li>
+<li><b>Attachments fit:</b> TaCZ sights, scopes, muzzles, magazines and stocks can be put on the 10mm Pistol, Assault Rifle, Laser Pistol, Laser Rifle and Gauss Rifle (setting <code>general.attachments</code>).</li>
 <li><b>Settings:</b> switch the pack or its recipes on and off, change the damage of each gun or of all guns at once. With Dungeon Config or Almanac (NeoForge) they show in the Dungeon Configs menu; otherwise edit <code>config/tacz_fallout-startup.toml</code>.</li>
 </ul>
 

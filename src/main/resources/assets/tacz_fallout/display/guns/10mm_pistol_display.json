@@ -19,13 +19,15 @@
     },
     "sounds": {
         "shoot": "tacz_fallout:item/10mm_pistol_fire",
+        "silence": "tacz_fallout:item/10mm_pistol_fire_s",
         "reload_empty": "tacz_fallout:item/10mm_pistol_reload_empty",
         "reload_tactical": "tacz_fallout:item/10mm_pistol_reload_tactical",
         "inspect": "tacz_fallout:item/10mm_pistol_inspect",
         "inspect_empty": "tacz_fallout:item/10mm_pistol_inspect",
         "draw": "tacz_fallout:item/10mm_pistol_draw",
         "put_away": "tacz_fallout:item/10mm_pistol_put_away",
-        "shoot_3p": "tacz_fallout:item/10mm_pistol_fire_3p"
+        "shoot_3p": "tacz_fallout:item/10mm_pistol_fire_3p",
+        "silence_3p": "tacz_fallout:item/10mm_pistol_fire_s_3p"
     },
     "offhand_show": {
       "pos": [4, 13, -1],

@@ -19,6 +19,7 @@ public final class Settings {
     public static final String LANG_PREFIX = "tacz_fallout.configuration.";
 
     public static final String ENABLED = "general.enabled";
+    public static final String ATTACHMENTS = "general.attachments";
     public static final String GUN_RECIPES = "recipes.guns";
     public static final String AMMO_RECIPES = "recipes.ammo";
     public static final String SCOPE_RECIPES = "recipes.scope";
@@ -57,6 +58,8 @@ public final class Settings {
     /** Settings at their defaults; gunDefaults maps each gun id to its close-range damage. */
     public Settings(Map<String, Double> gunDefaults) {
         add(flag(GENERAL, "enabled", "Load the Fallout gun pack. Off removes the pack from the tacz folder."));
+        add(flag(GENERAL, "attachments",
+                "Allow TaCZ attachments (sights, muzzles, magazines, stocks) on the Fallout guns."));
         add(flag(RECIPES, "guns", "Recipes for the Fallout guns."));
         add(flag(RECIPES, "ammo", "Recipes for the Fallout ammo."));
         add(flag(RECIPES, "scope", "Recipe for the DZJ-08 scope."));
@@ -110,6 +113,10 @@ public final class Settings {
 
     public boolean packEnabled() {
         return on(ENABLED);
+    }
+
+    public boolean attachmentsEnabled() {
+        return on(ATTACHMENTS);
     }
 
     /** Whether recipes of a recipe folder (gun, ammo, attachment) stay in the pack. */
