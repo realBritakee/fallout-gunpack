@@ -17,16 +17,6 @@
 <a href="https://modrinth.com/mod/almanac"><img src="https://img.shields.io/badge/Optional-Almanac-2d2d2d?style=for-the-badge&labelColor=dddddd" alt="Optional: Almanac"></a>
 </p>
 
-<details>
-<summary>Settings screenshots (with Dungeon Config or Almanac)</summary>
-
-<p align="center"><img src="docs/settings/dungeon-configs.png" alt="Dungeon Configs menu" width="100%"></p>
-<p align="center"><img src="docs/settings/general.png" alt="General settings" width="100%"></p>
-<p align="center"><img src="docs/settings/recipes.png" alt="Recipe settings" width="100%"></p>
-<p align="center"><img src="docs/settings/damage.png" alt="Damage settings" width="100%"></p>
-
-</details>
-
 ## About
 
 Unofficial port of LesRaisins Studio's Fallout-themed **[TACZ] Fallout Gunpack**, now for every TaCZ version. Fallout 4 themed weapons for the wasteland, plus a few colorful favorites.
@@ -113,6 +103,16 @@ On a server, change the server's file; TaCZ sends gun data from the server to pl
 ## Optional compatibility
 
 Neither mod is required. On NeoForge, [Dungeon Config](https://www.curseforge.com/minecraft/mc-mods/dungeonconfig) or [Almanac](https://modrinth.com/mod/almanac) adds a settings menu for this pack (Dungeon Configs, under "Fallout Gunpack"). Without them, edit `config/tacz_fallout-startup.toml`.
+
+<details>
+<summary>Settings screenshots (with Dungeon Config or Almanac)</summary>
+
+<p align="center"><img src="docs/settings/dungeon-configs.png" alt="Dungeon Configs menu" width="100%"></p>
+<p align="center"><img src="docs/settings/general.png" alt="General settings" width="100%"></p>
+<p align="center"><img src="docs/settings/recipes.png" alt="Recipe settings" width="100%"></p>
+<p align="center"><img src="docs/settings/damage.png" alt="Damage settings" width="100%"></p>
+
+</details>
 
 ## Known issue
 

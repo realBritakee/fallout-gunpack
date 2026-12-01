@@ -21,14 +21,6 @@ CurseForge: description editor, WYSIWYG mode, click the </> button, paste this f
 <a href="https://www.curseforge.com/minecraft/mc-mods/almanac-lib"><img src="https://img.shields.io/badge/Optional-Almanac-2d2d2d?style=for-the-badge&labelColor=dddddd" alt="Optional: Almanac"></a>
 </p>
 
-<p><strong>Settings screenshots</strong> (with Dungeon Config or Almanac)</p>
-<div class="spoiler">
-<p style="text-align:center" align="center"><img src="https://raw.githubusercontent.com/realBritakee/fallout-gunpack/mc_1211/docs/settings/dungeon-configs.png" alt="Dungeon Configs menu" width="100%"></p>
-<p style="text-align:center" align="center"><img src="https://raw.githubusercontent.com/realBritakee/fallout-gunpack/mc_1211/docs/settings/general.png" alt="General settings" width="100%"></p>
-<p style="text-align:center" align="center"><img src="https://raw.githubusercontent.com/realBritakee/fallout-gunpack/mc_1211/docs/settings/recipes.png" alt="Recipe settings" width="100%"></p>
-<p style="text-align:center" align="center"><img src="https://raw.githubusercontent.com/realBritakee/fallout-gunpack/mc_1211/docs/settings/damage.png" alt="Damage settings" width="100%"></p>
-</div>
-
 <h3>About</h3>
 <p>Unofficial port of LesRaisins Studio's Fallout-themed <b>[TACZ] Fallout Gunpack</b>, now for every TaCZ version. Fallout 4 themed weapons for the wasteland, plus a few colorful favorites.</p>
 <p><b>Please do not report bugs with this port to the original developers.</b> Use the Report Bugs button above instead.</p>
@@ -80,6 +72,14 @@ CurseForge: description editor, WYSIWYG mode, click the </> button, paste this f
 
 <h3>Optional compatibility</h3>
 <p>Neither mod is required. On NeoForge, <a href="https://www.curseforge.com/minecraft/mc-mods/dungeonconfig">Dungeon Config</a> or <a href="https://www.curseforge.com/minecraft/mc-mods/almanac-lib">Almanac</a> adds a settings menu for this pack (Dungeon Configs, under "Fallout Gunpack"). Without them, edit <code>config/tacz_fallout-startup.toml</code>.</p>
+
+<p><strong>Settings screenshots</strong> (with Dungeon Config or Almanac)</p>
+<div class="spoiler">
+<p style="text-align:center" align="center"><img src="https://raw.githubusercontent.com/realBritakee/fallout-gunpack/mc_1211/docs/settings/dungeon-configs.png" alt="Dungeon Configs menu" width="100%"></p>
+<p style="text-align:center" align="center"><img src="https://raw.githubusercontent.com/realBritakee/fallout-gunpack/mc_1211/docs/settings/general.png" alt="General settings" width="100%"></p>
+<p style="text-align:center" align="center"><img src="https://raw.githubusercontent.com/realBritakee/fallout-gunpack/mc_1211/docs/settings/recipes.png" alt="Recipe settings" width="100%"></p>
+<p style="text-align:center" align="center"><img src="https://raw.githubusercontent.com/realBritakee/fallout-gunpack/mc_1211/docs/settings/damage.png" alt="Damage settings" width="100%"></p>
+</div>
 
 <h3>Credits</h3>
 <p><b>Original author:</b> LesRaisins Studio, creator of the Fallout Gunpack<br><b>Port:</b> Britakee</p>
