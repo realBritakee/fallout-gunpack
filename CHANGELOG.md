@@ -4,6 +4,19 @@ All notable changes to the Fallout Gunpack NeoForge port will be documented in t
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-01 - older versions (1.18.2, 1.19.2, 1.20.1)
+
+### Added
+- Jars for Forge 1.18.2, 1.19.2 and 1.20.1 and Fabric 1.20.1 (targets in [multiversion/build.py](multiversion/build.py)); confirmed in game by Chris.
+- Forge entry class has a no-argument constructor too, because Forge 1.18.2 calls only that one ([Fallout.java](multiversion/loaders/forge/me/xjqsh/Fallout.java)).
+- Unit tests for the old targets' formats and both Forge constructors (20 tests).
+
+### Changed
+- Forge is supported up to 1.20.1 only: the 1.21.1 and 26.3 Forge jars were dropped, and there is no 1.20.1 NeoForge jar (Chris's decision). 8 jars in total.
+
+### Open
+- Step 5: one-click publishing. Step 6 may show settings in Cloth Config where Dungeon Config does not exist (needs Chris's OK).
+
 ## [Unreleased] - 2026-12-01 - all loaders for 1.21.1 and 26.3
 
 ### Added

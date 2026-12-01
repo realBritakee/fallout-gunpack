@@ -51,18 +51,23 @@ LOADERS = {
 _MC_1211 = {"minecraft_range": "[1.21.1,1.21.2)"}
 _MC_263 = {"minecraft_range": "[26.3,26.4)"}
 TARGETS = {
+    "1.18.2-forge": {"loader": "forge", "format": "A", "values": {
+        "minecraft_range": "[1.18.2,1.19)", "loader_version": "[40,)", "loader_range": "[40,)",
+        "tacz_range": "[1.1.4,)", "pack_formats": '"pack_format": 9'}},
+    "1.19.2-forge": {"loader": "forge", "format": "A", "values": {
+        "minecraft_range": "[1.19.2,1.19.3)", "loader_version": "[43,)", "loader_range": "[43,)",
+        "tacz_range": "[1.1.4,)", "pack_formats": '"pack_format": 9'}},
+    "1.20.1-forge": {"loader": "forge", "format": "B", "values": {
+        "minecraft_range": "[1.20.1,1.20.2)", "loader_version": "[47,)", "loader_range": "[47,)",
+        "tacz_range": "[1.1.8,)", "pack_formats": '"pack_format": 15'}},
+    "1.20.1-fabric": {"loader": "fabric", "format": "B", "values": {
+        "minecraft_range": ">=1.20.1 <1.20.2", "loader_range": ">=0.15.0", "tacz_range": ">=1.1.8"}},
     "1.21.1-neoforge": {"loader": "neoforge", "format": "C", "values": {
         **_MC_1211, "loader_version": "[4,)", "loader_range": "[21.1,)", "tacz_range": "[1.1.4,)"}},
-    "1.21.1-forge": {"loader": "forge", "format": "C", "values": {
-        **_MC_1211, "loader_version": "[52,)", "loader_range": "[52,)", "tacz_range": "[1.1.8,)",
-        "pack_formats": '"pack_format": 34, "supported_formats": {"min_inclusive": 34, "max_inclusive": 48}'}},
     "1.21.1-fabric": {"loader": "fabric", "format": "C", "values": {
         "minecraft_range": ">=1.21.1 <1.21.2", "loader_range": ">=0.15.0", "tacz_range": ">=1.1.8"}},
     "26.3-neoforge": {"loader": "neoforge", "format": "D", "values": {
         **_MC_263, "loader_version": "[1,)", "loader_range": "[26.3.0.4-beta,)", "tacz_range": "[1.1.8,)"}},
-    "26.3-forge": {"loader": "forge", "format": "D", "values": {
-        **_MC_263, "loader_version": "[0,)", "loader_range": "[66,)", "tacz_range": "[1.1.8,)",
-        "pack_formats": '"min_format": [88, 0], "max_format": [107, 1]'}},
     "26.3-fabric": {"loader": "fabric", "format": "D", "values": {
         "minecraft_range": ">=26.3 <26.4", "loader_range": ">=0.15.0", "tacz_range": ">=1.1.8"}},
 }

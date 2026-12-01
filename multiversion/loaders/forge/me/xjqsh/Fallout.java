@@ -8,8 +8,13 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 public class Fallout {
     public static final String MOD_ID = "tacz_fallout";
 
-    // Forge 1.21.1 and 26.3 hand the loading context to the constructor (the form TaCZ itself uses).
+    // Forge 1.19.2 and newer hand the loading context to this constructor (the form TaCZ itself uses).
     public Fallout(FMLJavaModLoadingContext context) {
+        PackExporter.export();
+    }
+
+    // Forge 1.18.2 only calls a constructor without arguments.
+    public Fallout() {
         PackExporter.export();
     }
 }

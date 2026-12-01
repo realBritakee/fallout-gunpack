@@ -18,11 +18,13 @@ Targets (from the TaCZ jars in Downloads):
 | 1.19.2 | Forge | 1.1.4 | A |
 | 1.20.1 | Forge, Fabric (+Quilt) | 1.1.8 and 1.2.0 | B: `recipes/`, `forge:` tags, `group` |
 | 1.21.1 | NeoForge | 1.2.0 | C: `recipe/`, `c:` tags, `group` (today's 0.1.2) |
-| 1.21.1 | Forge, Fabric (+Quilt) | 1.1.8 Reforged | C |
-| 26.3 | NeoForge, Forge, Fabric (+Quilt) | 1.1.8 Reforged | D: like C, but ingredients written as `"#c:..."` |
+| 1.21.1 | Fabric (+Quilt) | 1.1.8 Reforged | C |
+| 26.3 | NeoForge, Fabric (+Quilt) | 1.1.8 Reforged | D: like C, but ingredients written as `"#c:..."` |
+
+Forge is supported up to 1.20.1 only; 1.21.1 and newer get NeoForge and Fabric. No NeoForge jar for 1.20.1 (Chris, 2026-12-01).
 
 ## Out of scope
-- New guns, new models, a damage config of our own.
+- New guns, new models.
 - Reforged's other versions (1.21.11, 26.1.x, 26.2); can be added later as new rows.
 - Fixing "attachments do not fit the guns" (issue #2); separate task.
 
@@ -72,11 +74,22 @@ Progress is not tracked here, only in `TASKS.md`.
 - Goal: a GitHub Actions workflow that builds every jar on a release and uploads them to CurseForge, Modrinth and GitHub with the right versions and loaders.
 - Done when: a test release uploads all files (first as a draft or to a test project), and the file list on CurseForge and Modrinth shows every version and loader.
 
-### Step 6: Docs and release
+### Step 6: Settings, shown in Dungeon Config (added 2026-12-01 with Chris's OK)
+- Goal: players and server owners can change the Fallout Gunpack in a settings menu: pack on/off, recipes on/off (guns, ammo, scope), damage per gun plus one damage multiplier for all Fallout guns on top (Chris, 2026-12-01). With Almanac/Dungeon Config installed the settings show in its "Dungeon Configs" menu next to TaCZ; without them the mod works as today and the settings stay in a file.
+- How (read from the Dungeon Config 1.21.1/26.3 NeoForge jars, 2026-12-01): Dungeon Config shows every mod that registers a normal NeoForge config (`ModConfigSpec`); that is why TaCZ appears and we do not. So no hard link to Dungeon Config or Almanac is needed: we register our own config, of the "startup" kind (read before the pack is copied, the tab TaCZ also uses).
+- Settings take effect at the next game start: when the mod copies its pack into `tacz/fallout_gunpack`, it writes the chosen damage into the gun files, leaves out switched-off recipes, or, with the pack off, removes only its own `tacz/fallout_gunpack` folder.
+- Every setting has a name and description in English and German language files; defaults equal today's pack, so nothing changes without configuration.
+- Settings logic (names, defaults, ranges, applying them to the pack) is shared code for all loaders; only registering the config is per loader. NeoForge first (1.21.1, 26.3). Forge and Fabric read the same settings from a plain config file; whether Dungeon Config exists for Forge/Fabric is unverified (only NeoForge jars checked), so they get its menu only if it does.
+- Build change: the NeoForge part needs NeoForge's config classes to compile; the build uses the NeoForge jar from the local game install (compile only, never packaged); in Step 5 the workflow downloads it.
+- Almanac ships Dungeon Config inside its jar (`META-INF/jarjar/DungeonConfig-...jar`, Chris tested 2026-12-01), and Dungeon Config alone is enough. Our mod links to neither, so all cases work: Almanac only, Dungeon Config only, both, or none.
+- Done when: in 1.21.1 and 26.3 NeoForge, tested with Almanac only, with Dungeon Config only and with neither, "Fallout Gunpack" shows (when one is installed) with its settings; changing damage, switching gun recipes off and switching the pack off each work after a restart (Chris checks); without Dungeon Config the game still loads; Forge and Fabric still load with default settings.
+- Unverified: whether a server's settings reach players' games in multiplayer (TaCZ syncs gun data from the server; to test).
+
+### Step 7: Docs and release
 - Goal: README with a version table, where to craft what, how to change damage; changelog; release 0.2.0.
 - Done when: the release is live on both sites.
 
-### Step 7: Own creative tab "Fallout Gunpack" (added 2026-12-01 with Chris's OK)
+### Step 8: Own creative tab "Fallout Gunpack" (added 2026-12-01 with Chris's OK)
 - Goal: on targets without TaCZ's per-pack side tabs (TaCZ Reforged/1.1.x), a creative tab with all Fallout guns, ammo and the scope.
 - Done when: the tab shows in the creative inventory on 26.3 NeoForge, then on the other Reforged targets.
 - Note: needs real Minecraft code per version and loader (not the stub-only approach), so it comes after the release; decide per target whether the effort is worth it.

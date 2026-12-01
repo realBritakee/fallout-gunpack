@@ -1,5 +1,7 @@
 """Tests for the content converter and checks. Run: python -m unittest discover multiversion"""
 import json
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -129,6 +131,23 @@ class Metadata(unittest.TestCase):
         text = dict(build.loader_metadata("26.3-fabric", spec))["fabric.mod.json"]
         broken = text.replace(">=26.3 <26.4", ">=1.21.1").replace('"preLaunch"', '"main"')
         self.assertEqual(len(build.check_metadata("fabric.mod.json", broken, spec)), 2)
+
+    def test_old_targets_use_their_content_format(self):
+        formats = {name: spec["format"] for name, spec in build.TARGETS.items()}
+        self.assertEqual([formats[n] for n in ("1.18.2-forge", "1.19.2-forge", "1.20.1-forge", "1.20.1-fabric")],
+                         ["A", "A", "B", "B"])
+
+    def test_forge_entry_has_both_constructors(self):
+        # Forge 1.18.2 calls only a no-argument constructor; newer Forge prefers the loading-context one.
+        shutil.rmtree(build.WORK, ignore_errors=True)
+        self.addCleanup(shutil.rmtree, build.WORK, True)
+        classes = build.compile_loader("forge")
+        javap = Path(build.find_javac()).with_name("javap" + Path(build.find_javac()).suffix)
+        result = subprocess.run([str(javap), "-cp", str(classes), "me.xjqsh.Fallout"],
+                                capture_output=True, text=True, check=True)
+        self.assertIn("public me.xjqsh.Fallout();", result.stdout)
+        self.assertIn("public me.xjqsh.Fallout(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext);",
+                      result.stdout)
 
     def test_every_loader_has_an_entry_class_and_metadata(self):
         for loader, info in build.LOADERS.items():
