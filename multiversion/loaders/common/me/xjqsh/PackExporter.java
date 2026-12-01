@@ -30,6 +30,8 @@ public final class PackExporter {
     static final String PACK_NAME = "fallout_gunpack";
     static final String GUN_DATA = "data/tacz_fallout/data/guns/";
     static final String GUN_DATA_END = "_data.json";
+    /** One small file per gun, ammo and attachment; its name is the item id. */
+    static final String INDEX = "data/tacz_fallout/index/";
     /** The per-gun lists of allowed attachments; TaCZ allows nothing on a gun without one. */
     static final String ATTACHMENT_TAGS = "data/tacz_fallout/tacz_tags/attachments/allow_attachments/";
     static final Pattern RECIPE = Pattern.compile("data/tacz_fallout/recipes?/([^/]+)/.+");
@@ -58,6 +60,22 @@ public final class PackExporter {
             System.err.println("[Fallout Gunpack] Could not read the gun list, damage settings are left out: " + e);
         }
         return guns;
+    }
+
+    /** The ids (without namespace) of every item of one kind in the pack: "guns", "ammo" or "attachments". */
+    public static List<String> itemIds(String kind) {
+        String prefix = INDEX + kind + "/";
+        List<String> ids = new ArrayList<>();
+        try {
+            for (String file : readIndex()) {
+                if (file.startsWith(prefix) && file.endsWith(".json")) {
+                    ids.add(file.substring(prefix.length(), file.length() - ".json".length()));
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            System.err.println("[Fallout Gunpack] Could not read the " + kind + " list: " + e);
+        }
+        return ids;
     }
 
     public static void export(Path gameDir, Settings settings) {

@@ -5,6 +5,9 @@
   "tacz_fallout.configuration.general.enabled.tooltip": "Lädt das Fallout-Waffenpaket. Aus entfernt das Paket beim nächsten Start aus dem tacz-Ordner.",
   "tacz_fallout.configuration.general.attachments": "Aufsätze",
   "tacz_fallout.configuration.general.attachments.tooltip": "Erlaubt TaCZ-Aufsätze (Visiere, Mündungen, Magazine, Schäfte) auf den Fallout-Waffen. Aus lässt die Waffen ohne Aufsätze.",
+  "tacz_fallout.configuration.general.creative_tab": "Kreativ-Tab",
+  "tacz_fallout.configuration.general.creative_tab.tooltip": "Zeigt den Fallout-Gunpack-Tab im Kreativ-Inventar mit allen Fallout-Waffen, Munition und dem Visier. Die Gegenstände bleiben auch in den TaCZ-Tabs. Gilt nach einem Neustart.",
+  "itemGroup.tab.tacz_fallout": "Fallout Gunpack",
 
   "tacz_fallout.configuration.recipes": "Rezepte",
   "tacz_fallout.configuration.recipes.tooltip": "Welche Fallout-Rezepte der Waffenwerktisch anbietet. Wirkt nach einem Neustart.",

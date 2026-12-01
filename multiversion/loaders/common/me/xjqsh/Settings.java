@@ -20,6 +20,7 @@ public final class Settings {
 
     public static final String ENABLED = "general.enabled";
     public static final String ATTACHMENTS = "general.attachments";
+    public static final String CREATIVE_TAB = "general.creative_tab";
     public static final String GUN_RECIPES = "recipes.guns";
     public static final String AMMO_RECIPES = "recipes.ammo";
     public static final String SCOPE_RECIPES = "recipes.scope";
@@ -60,6 +61,8 @@ public final class Settings {
         add(flag(GENERAL, "enabled", "Load the Fallout gun pack. Off removes the pack from the tacz folder."));
         add(flag(GENERAL, "attachments",
                 "Allow TaCZ attachments (sights, muzzles, magazines, stocks) on the Fallout guns."));
+        add(flag(GENERAL, "creative_tab",
+                "Show the Fallout Gunpack creative tab with all Fallout guns, ammo and the scope."));
         add(flag(RECIPES, "guns", "Recipes for the Fallout guns."));
         add(flag(RECIPES, "ammo", "Recipes for the Fallout ammo."));
         add(flag(RECIPES, "scope", "Recipe for the DZJ-08 scope."));
@@ -117,6 +120,10 @@ public final class Settings {
 
     public boolean attachmentsEnabled() {
         return on(ATTACHMENTS);
+    }
+
+    public boolean creativeTabEnabled() {
+        return on(CREATIVE_TAB);
     }
 
     /** Whether recipes of a recipe folder (gun, ammo, attachment) stay in the pack. */

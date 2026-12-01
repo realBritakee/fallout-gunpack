@@ -181,6 +181,50 @@ class Metadata(unittest.TestCase):
             self.assertTrue((folder / info["meta"]).exists(), loader)
 
 
+class CreativeTab(unittest.TestCase):
+    """The creative tab (Step 8): real code only in targets with an overlay, the default does nothing."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.temp = Path(tempfile.mkdtemp())
+        shutil.rmtree(build.WORK, ignore_errors=True)
+        cls.jars = {}
+        for name in ("1.21.1-neoforge", "26.3-neoforge", "1.20.1-fabric"):
+            spec = build.TARGETS[name]
+            content = build.write_content(spec["format"], cls.temp / f"content-{spec['format']}")
+            cls.jars[name] = (build.build_target(name, spec, content), spec, content)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(build.WORK, ignore_errors=True)
+        shutil.rmtree(cls.temp, ignore_errors=True)
+
+    def test_only_the_overlay_target_has_the_tab_code(self):
+        import zipfile
+        for name, (jar_path, spec, content) in self.jars.items():
+            with zipfile.ZipFile(jar_path) as jar:
+                has_tab = build.TAB_MARKER in jar.read("me/xjqsh/FalloutTab.class") \
+                    if "me/xjqsh/FalloutTab.class" in jar.namelist() else False
+            self.assertEqual(has_tab, name == "26.3-neoforge", name)
+            self.assertEqual(build.check_jar(jar_path, spec, content), [], name)
+
+    def test_check_reports_a_tab_that_does_not_match_the_target(self):
+        jar_path, spec, content = self.jars["26.3-neoforge"]
+        without_overlay = {k: v for k, v in spec.items() if k != "overlay"}
+        problems = build.check_jar(jar_path, without_overlay, content)
+        self.assertTrue(any("creative tab code" in p for p in problems), problems)
+
+    def test_overlay_replaces_only_its_own_files(self):
+        base = {Path(p).name for p in build.loader_sources("neoforge")}
+        overlay = {Path(p).name for p in build.loader_sources("neoforge", "neoforge-26.3")}
+        self.assertEqual(base, overlay)
+
+    def test_tab_title_is_in_both_language_files(self):
+        for name in build.LANG_FILES:
+            lang = json.loads((build.LANG / name).read_text(encoding="utf-8"))
+            self.assertTrue(lang[build.TAB_LANG_KEY].strip(), name)
+
+
 class PublishMatrix(unittest.TestCase):
     def test_one_upload_per_target_with_unique_versions(self):
         entries = build.publish_matrix()["include"]
@@ -278,7 +322,7 @@ class JavaSettings(unittest.TestCase):
         keys = set(self.tool("keys", *build.gun_ids()).stdout.split())
         for name in build.LANG_FILES:
             lang = set(json.loads((build.LANG / name).read_text(encoding="utf-8")))
-            self.assertEqual(keys, lang, name)
+            self.assertEqual(keys | {build.TAB_LANG_KEY}, lang, name)
         self.assertEqual(build.check_lang(), [])
 
     def test_close_range_damage_of_every_gun(self):

@@ -4,6 +4,11 @@ All notable changes to the Fallout Gunpack port will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Creative tab "Fallout Gunpack" (guns, ammo, scope; items also stay in TaCZ's tabs) for Minecraft 26.3 on NeoForge, where TaCZ Reforged has no pack filter. Setting `general.creative_tab` (default on, English and German texts). Other targets follow; 1.21.1 NeoForge keeps TaCZ's own tab. 37 unit tests and the build for all 8 jars pass; confirmed in game on 26.3 NeoForge.
+
 ## [0.2.1] - 2026-12-01 - attachments fit the guns (issue #2)
 
 ### Added

@@ -39,6 +39,9 @@ LANG = MV / "lang"
 LANG_FILES = ("en_us.json", "de_de.json")
 LANG_DIR = f"assets/{MOD_ID}/lang"
 SETTINGS_PREFIX = f"{MOD_ID}.configuration."
+# The creative tab title is the one text in the language files that is not a setting.
+TAB_LANG_KEY = f"itemGroup.tab.{MOD_ID}"
+TAB_MARKER = b"net/minecraft/world/item/CreativeModeTab"
 
 # Content formats (see PLAN.md). The source in src/main/resources is format C.
 FORMATS = {
@@ -77,7 +80,8 @@ TARGETS = {
         **_MC_1211, "loader_version": "[4,)", "loader_range": "[21.1,)", "tacz_range": "[1.1.4,)"}},
     "1.21.1-fabric": {"loader": "fabric", "format": "C", "values": {
         "minecraft_range": ">=1.21.1 <1.21.2", "loader_range": ">=0.15.0", "tacz_range": ">=1.1.8"}},
-    "26.3-neoforge": {"loader": "neoforge", "format": "D", "values": {
+    # "overlay": Java files in multiversion/loaders/<overlay> replace the loader's (here: the creative tab).
+    "26.3-neoforge": {"loader": "neoforge", "format": "D", "overlay": "neoforge-26.3", "values": {
         **_MC_263, "loader_version": "[1,)", "loader_range": "[26.3.0.4-beta,)", "tacz_range": "[1.1.8,)"}},
     "26.3-fabric": {"loader": "fabric", "format": "D", "values": {
         "minecraft_range": ">=26.3 <26.4", "loader_range": ">=0.15.0", "tacz_range": ">=1.1.8"}},
@@ -147,9 +151,24 @@ def java_files(folder):
     return [str(p) for p in folder.rglob("*.java")]
 
 
-def compile_loader(loader):
-    """Compile the common code and one loader's entry class once per run; return the class folder."""
-    classes_out = WORK / f"classes-{loader}"
+def loader_sources(loader, overlay=None):
+    """The Java files of a loader folder; a file of the overlay folder replaces the loader file of the same path."""
+    folder = MV / "loaders" / loader
+    if not overlay:
+        return java_files(folder)
+    overlay_folder = MV / "loaders" / overlay
+    replaced = {p.relative_to(overlay_folder) for p in overlay_folder.rglob("*.java")}
+    return [str(p) for p in folder.rglob("*.java") if p.relative_to(folder) not in replaced] \
+        + java_files(overlay_folder)
+
+
+def compile_loader(loader, overlay=None):
+    """Compile the common code and one loader's entry class once per run; return the class folder.
+
+    An overlay (a folder next to the loader's, for example neoforge-26.3) adds or replaces Java files for the
+    Minecraft versions that need their own code, such as the creative tab.
+    """
+    classes_out = WORK / f"classes-{overlay or loader}"
     if classes_out.exists():
         return classes_out
     javac = find_javac()
@@ -159,7 +178,7 @@ def compile_loader(loader):
         run([javac, "--release", "17", "-d", str(stubs_out)] + java_files(MV / "compile-stubs"))
     classes_out.mkdir(parents=True)
     run([javac, "--release", "17", "-cp", str(stubs_out), "-d", str(classes_out)]
-        + java_files(MV / "loaders" / "common") + java_files(MV / "loaders" / loader))
+        + java_files(MV / "loaders" / "common") + loader_sources(loader, overlay))
     return classes_out
 
 
@@ -365,6 +384,8 @@ def check_lang():
             continue
         keys[name] = set(data)
         problems += [f"{name}: {key} is empty" for key, value in data.items() if not str(value).strip()]
+        if TAB_LANG_KEY not in data:
+            problems.append(f"{name}: {TAB_LANG_KEY} missing")
         for gun in gun_ids():
             key = f"{SETTINGS_PREFIX}damage.{gun}"
             problems += [f"{name}: {k} missing" for k in (key, key + ".tooltip") if k not in data]
@@ -411,7 +432,7 @@ def jar_name(name):
 
 
 def build_target(name, spec, content):
-    classes = compile_loader(spec["loader"])
+    classes = compile_loader(spec["loader"], spec.get("overlay"))
     jar_path = OUT / jar_name(name)
     jar_path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(jar_path, "w", zipfile.ZIP_DEFLATED) as jar:
@@ -457,7 +478,21 @@ def check_jar(jar_path, spec, content):
             if set(listed) != packed or len(listed) != len(packed):
                 problems.append(f"index lists {len(listed)} files, jar holds {len(packed)}")
         problems += [f"stub packaged: {n}" for n in names if n.startswith(("com/tacz/", "net/"))]
+        problems += check_creative_tab(jar, names, spec)
     return problems
+
+
+def check_creative_tab(jar, names, spec):
+    """Only a target with an overlay holds a real creative tab; the others keep the empty default."""
+    tab = "me/xjqsh/FalloutTab.class"
+    if spec["loader"] != "neoforge":
+        return [f"{tab} in a loader without a tab"] if tab in names else []
+    if tab not in names:
+        return [f"missing {tab}"]
+    real = TAB_MARKER in jar.read(tab)
+    if bool(spec.get("overlay")) != real:
+        return [f"{tab} {'has' if real else 'lacks'} the creative tab code, target says overlay={spec.get('overlay')}"]
+    return []
 
 
 def check_pack_mcmeta(data):
