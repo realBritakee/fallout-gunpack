@@ -18,14 +18,16 @@ Fallout Gunpack is a Fallout 4 themed TaCZ addon mod featuring elaborate wastela
 
 | Minecraft | Loader | Jar | Needs TaCZ |
 |---|---|---|---|
-| 1.18.2 | Forge | `tacz_fallout-0.2.0+mc1.18.2-forge.jar` | TaCZ 1.1.4+ |
-| 1.19.2 | Forge | `tacz_fallout-0.2.0+mc1.19.2-forge.jar` | TaCZ 1.1.4+ |
-| 1.20.1 | Forge | `tacz_fallout-0.2.0+mc1.20.1-forge.jar` | TaCZ 1.1.8+ |
-| 1.20.1 | Fabric, Quilt | `tacz_fallout-0.2.0+mc1.20.1-fabric.jar` | TaCZ Reforged (Fabric) 1.1.8+ |
-| 1.21.1 | NeoForge | `tacz_fallout-0.2.0+mc1.21.1-neoforge.jar` | TaCZ 1.2.0+ |
-| 1.21.1 | Fabric, Quilt | `tacz_fallout-0.2.0+mc1.21.1-fabric.jar` | TaCZ Reforged (Fabric) 1.1.8+ |
-| 26.3 | NeoForge | `tacz_fallout-0.2.0+mc26.3-neoforge.jar` | TaCZ Reforged 1.1.8+ |
-| 26.3 | Fabric, Quilt | `tacz_fallout-0.2.0+mc26.3-fabric.jar` | TaCZ Reforged (Fabric) 1.1.8+ |
+| 1.18.2 | Forge | `tacz_fallout-forge-1.18.2-<version>.jar` | TaCZ 1.1.4+ |
+| 1.19.2 | Forge | `tacz_fallout-forge-1.19.2-<version>.jar` | TaCZ 1.1.4+ |
+| 1.20.1 | Forge | `tacz_fallout-forge-1.20.1-<version>.jar` | TaCZ 1.1.8+ |
+| 1.20.1 | Fabric, Quilt | `tacz_fallout-fabric-1.20.1-<version>.jar` | TaCZ Reforged (Fabric) 1.1.8+ |
+| 1.21.1 | NeoForge | `tacz_fallout-neoforge-1.21.1-<version>.jar` | TaCZ 1.2.0+ |
+| 1.21.1 | Fabric, Quilt | `tacz_fallout-fabric-1.21.1-<version>.jar` | TaCZ Reforged (Fabric) 1.1.8+ |
+| 26.3 | NeoForge | `tacz_fallout-neoforge-26.3-<version>.jar` | TaCZ Reforged 1.1.8+ |
+| 26.3 | Fabric, Quilt | `tacz_fallout-fabric-26.3-<version>.jar` | TaCZ Reforged (Fabric) 1.1.8+ |
+
+The 0.2.0 files were named `tacz_fallout-0.2.0+mc<minecraft>-<loader>.jar`.
 
 Forge is supported up to 1.20.1; from 1.21.1 on use NeoForge or Fabric. Versions up to 0.1.2 were for 1.21.1 NeoForge only.
 

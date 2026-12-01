@@ -168,7 +168,8 @@ class PublishMatrix(unittest.TestCase):
     def test_entry_values(self):
         entries = {e["target"]: e for e in build.publish_matrix()["include"]}
         fabric = entries["26.3-fabric"]
-        self.assertEqual(fabric["file"], f"tacz_fallout-{build.VERSION}+mc26.3-fabric.jar")
+        self.assertEqual(fabric["file"], f"tacz_fallout-fabric-26.3-{build.VERSION}.jar")
+        self.assertEqual(fabric["name"], f"[UNOFFICIAL] [TACZ] Fallout Gunpack - v{build.VERSION}")
         self.assertEqual(fabric["game_versions"], "26.3")
         self.assertEqual(fabric["loaders"].split("\n"), ["fabric", "quilt"])
         self.assertIn("ignore:modrinth", fabric["dependencies"])

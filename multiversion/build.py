@@ -10,7 +10,7 @@ Usage:  python multiversion/build.py                  content for all formats, a
 Tests:  python -m unittest discover multiversion
 
 Output: build/multiversion/content/<format>/          the gun pack in format A, B, C or D
-        build/multiversion/tacz_fallout-<version>+mc<target>.jar
+        build/multiversion/tacz_fallout-<loader>-<minecraft>-<version>.jar
 Exits non-zero if a build or a check fails.
 """
 import json
@@ -378,7 +378,9 @@ def check_recipe(name, recipe, fmt):
 # ---------------------------------------------------------------- jars
 
 def jar_name(name):
-    return f"{MOD_ID}-{VERSION}+mc{name}.jar"
+    # Like refurbished_furniture-neoforge-26.2-1.0.25.jar (MrCrayfish): mod, loader, Minecraft, version.
+    game_version, loader = name.rsplit("-", 1)
+    return f"{MOD_ID}-{loader}-{game_version}-{VERSION}.jar"
 
 
 def build_target(name, spec, content):
@@ -484,7 +486,8 @@ def publish_entry(name, spec, suffix=""):
     return {
         "target": name,
         "file": jar_name(name),
-        "name": f"[UNOFFICIAL] [TACZ] Fallout Gunpack - v{VERSION}{suffix} ({game_version} {loader_name})",
+        # One name for all files, as MrCrayfish does; the sites show game version and loader in their own columns.
+        "name": f"[UNOFFICIAL] [TACZ] Fallout Gunpack - v{VERSION}{suffix}",
         "version": f"{VERSION}{suffix}+mc{name}",
         "game_versions": game_version,
         "loaders": "\n".join(PUBLISH_LOADERS[spec["loader"]]),
