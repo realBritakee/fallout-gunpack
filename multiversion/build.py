@@ -3,6 +3,8 @@
 Usage:  python multiversion/build.py                  content for all formats, all jars
         python multiversion/build.py content          content for all formats only
         python multiversion/build.py 26.3-neoforge    content for all formats, one jar
+        python multiversion/build.py version          print the mod version
+        python multiversion/build.py publish-matrix   print the upload list for .github/workflows/release.yml
 Tests:  python -m unittest discover multiversion
 
 Output: build/multiversion/content/<format>/          the gun pack in format A, B, C or D
@@ -71,6 +73,23 @@ TARGETS = {
     "26.3-fabric": {"loader": "fabric", "format": "D", "values": {
         "minecraft_range": ">=26.3 <26.4", "loader_range": ">=0.15.0", "tacz_range": ">=1.1.8"}},
 }
+
+# Publishing (Step 5): which TaCZ project each target needs, as an mc-publish dependency line.
+# Project ids read from CurseForge and Modrinth, 2026-12-01. TaCZ Reforged is not on Modrinth,
+# so its targets list no dependency there.
+TACZ_DEPENDENCY = {
+    "original": "tacz(required){modrinth:SzzJttH8}{curseforge:timeless-and-classics-zero}#(ignore:github)",
+    "reforged": "tacz(required){curseforge:tacz-reforged}#(ignore:modrinth,github)",
+}
+# target -> TaCZ project; the TaCZ jars Chris tested with came from these projects.
+TARGET_TACZ = {
+    "1.18.2-forge": "original", "1.19.2-forge": "original", "1.20.1-forge": "original",
+    "1.20.1-fabric": "reforged", "1.21.1-neoforge": "original", "1.21.1-fabric": "reforged",
+    "26.3-neoforge": "reforged", "26.3-fabric": "reforged",
+}
+# Quilt loads Fabric mods, so Fabric jars are tagged Quilt too.
+PUBLISH_LOADERS = {"forge": ["forge"], "neoforge": ["neoforge"], "fabric": ["fabric", "quilt"]}
+LOADER_NAMES = {"forge": "Forge", "neoforge": "NeoForge", "fabric": "Fabric"}
 
 # Tags that no TaCZ version uses in its own recipes: written as a plain item in every format.
 TAG_TO_ITEM = {"c:slimeballs": "minecraft:slime_ball"}
@@ -323,9 +342,13 @@ def check_recipe(name, recipe, fmt):
 
 # ---------------------------------------------------------------- jars
 
+def jar_name(name):
+    return f"{MOD_ID}-{VERSION}+mc{name}.jar"
+
+
 def build_target(name, spec, content):
     classes = compile_loader(spec["loader"])
-    jar_path = OUT / f"{MOD_ID}-{VERSION}+mc{name}.jar"
+    jar_path = OUT / jar_name(name)
     jar_path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(jar_path, "w", zipfile.ZIP_DEFLATED) as jar:
         jar.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\n")
@@ -396,6 +419,28 @@ def check_metadata(meta_name, text, spec):
     return problems
 
 
+# ---------------------------------------------------------------- publishing
+
+def publish_entry(name, spec):
+    """Return the mc-publish values of one target: one upload per jar, with its own version and loaders."""
+    game_version = name.split("-", 1)[0]
+    loader_name = LOADER_NAMES[spec["loader"]]
+    return {
+        "target": name,
+        "file": jar_name(name),
+        "name": f"Fallout Gunpack {VERSION} ({game_version} {loader_name})",
+        "version": f"{VERSION}+mc{name}",
+        "game_versions": game_version,
+        "loaders": "\n".join(PUBLISH_LOADERS[spec["loader"]]),
+        "dependencies": TACZ_DEPENDENCY[TARGET_TACZ[name]],
+    }
+
+
+def publish_matrix():
+    """The GitHub Actions matrix for the release workflow, one entry per target."""
+    return {"include": [publish_entry(name, spec) for name, spec in TARGETS.items()]}
+
+
 def report(label, problems):
     """Print the result of one check; return True if it failed."""
     print(f"{'OK  ' if not problems else 'FAIL'} {label}")
@@ -406,6 +451,12 @@ def report(label, problems):
 
 def main():
     args = sys.argv[1:]
+    if args == ["version"]:
+        print(VERSION)
+        return
+    if args == ["publish-matrix"]:
+        print(json.dumps(publish_matrix()))
+        return
     unknown = [a for a in args if a != "content" and a not in TARGETS]
     if unknown:
         sys.exit(f"unknown target {', '.join(unknown)}; known: content, {', '.join(TARGETS)}")

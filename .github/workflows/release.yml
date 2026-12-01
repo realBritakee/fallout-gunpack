@@ -1,0 +1,81 @@
+# Builds every jar and uploads each one to Modrinth, CurseForge and the GitHub release.
+# Publishing a GitHub release with the tag v<version> (the VERSION in multiversion/build.py) starts it.
+# "Run workflow" on the Actions tab only builds and checks the jars (a dry run, nothing is uploaded).
+# Needs the repository secrets MODRINTH_TOKEN and CURSEFORGE_TOKEN.
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  MODRINTH_ID: m6m1tv5d
+  CURSEFORGE_ID: "1413748"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Check that the release tag matches the mod version
+        if: github.event_name == 'release'
+        run: |
+          expected="v$(python multiversion/build.py version)"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "::error::Release tag $GITHUB_REF_NAME does not match the mod version $expected"
+            exit 1
+          fi
+      - name: Unit tests
+        run: python -m unittest discover multiversion
+      - name: Build and check all jars
+        run: python multiversion/build.py
+      - name: List the uploads
+        id: matrix
+        run: echo "matrix=$(python multiversion/build.py publish-matrix)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: jars
+          path: build/multiversion/*.jar
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.build.outputs.matrix) }}
+    name: publish ${{ matrix.target }}
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: jars
+          path: jars
+      - uses: Kira-NT/mc-publish@v3.3.2
+        with:
+          files: jars/${{ matrix.file }}
+          name: ${{ matrix.name }}
+          version: ${{ matrix.version }}
+          version-type: ${{ github.event.release.prerelease && 'beta' || 'release' }}
+          changelog: ${{ github.event.release.body }}
+          game-versions: ${{ matrix.game_versions }}
+          loaders: ${{ matrix.loaders }}
+          dependencies: ${{ matrix.dependencies }}
+          modrinth-id: ${{ env.MODRINTH_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          curseforge-id: ${{ env.CURSEFORGE_ID }}
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}

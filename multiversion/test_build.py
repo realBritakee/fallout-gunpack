@@ -156,5 +156,36 @@ class Metadata(unittest.TestCase):
             self.assertTrue((folder / info["meta"]).exists(), loader)
 
 
+class PublishMatrix(unittest.TestCase):
+    def test_one_upload_per_target_with_unique_versions(self):
+        entries = build.publish_matrix()["include"]
+        self.assertEqual([e["target"] for e in entries], list(build.TARGETS))
+        self.assertEqual(len({e["version"] for e in entries}), len(entries))
+        self.assertEqual(set(build.TARGET_TACZ), set(build.TARGETS))
+
+    def test_entry_values(self):
+        entries = {e["target"]: e for e in build.publish_matrix()["include"]}
+        fabric = entries["26.3-fabric"]
+        self.assertEqual(fabric["file"], f"tacz_fallout-{build.VERSION}+mc26.3-fabric.jar")
+        self.assertEqual(fabric["game_versions"], "26.3")
+        self.assertEqual(fabric["loaders"].split("\n"), ["fabric", "quilt"])
+        self.assertIn("ignore:modrinth", fabric["dependencies"])
+        forge = entries["1.18.2-forge"]
+        self.assertEqual((forge["game_versions"], forge["loaders"]), ("1.18.2", "forge"))
+        self.assertIn("modrinth:SzzJttH8", forge["dependencies"])
+
+    def test_game_version_matches_metadata_range(self):
+        # The upload must be tagged with the version the jar itself accepts.
+        for entry in build.publish_matrix()["include"]:
+            spec = build.TARGETS[entry["target"]]
+            self.assertIn(entry["game_versions"], spec["values"]["minecraft_range"], entry["target"])
+
+    def test_workflow_uses_the_matrix_and_the_release_tag_check(self):
+        workflow = (build.ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        for needed in ("build.py publish-matrix", "build.py version", "matrix.file", "matrix.dependencies",
+                       "secrets.MODRINTH_TOKEN", "secrets.CURSEFORGE_TOKEN", "unittest discover multiversion"):
+            self.assertIn(needed, workflow)
+
+
 if __name__ == "__main__":
     unittest.main()
