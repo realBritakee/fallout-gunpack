@@ -4,6 +4,20 @@ All notable changes to the Fallout Gunpack NeoForge port will be documented in t
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-01 - settings
+
+### Added
+- Settings for every loader in `config/tacz_fallout-startup.toml`: pack on/off, gun/ammo/scope recipes on/off, damage per gun and a damage multiplier ([Settings.java](multiversion/loaders/common/me/xjqsh/Settings.java)). Applied when the pack is copied into the `tacz` folder.
+- NeoForge registers them as a startup config, so Dungeon Config and Almanac show them; numbers are text boxes. English and German names in [multiversion/lang](multiversion/lang).
+- Release workflow that uploads every jar to Modrinth, CurseForge and GitHub; the tag decides release, beta, alpha or build only.
+- 31 unit tests, including Java tests for damage scaling and the settings file.
+
+### Tested
+- Chris, in game: 1.21.1 and 26.3 NeoForge with Dungeon Config, with Almanac only and with neither; damage, recipes off and pack off work; Forge and Fabric load.
+
+### Unverified
+- Whether a server's settings reach players in multiplayer.
+
 ## [Unreleased] - 2026-12-01 - older versions (1.18.2, 1.19.2, 1.20.1)
 
 ### Added

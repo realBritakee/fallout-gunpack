@@ -33,6 +33,12 @@ VERSION = "0.2.0"
 MOD_ID = "tacz_fallout"
 PACK_DIR = "assets/tacz_fallout/custom/fallout_gunpack"
 SOURCE_RECIPES = f"data/{MOD_ID}/recipe/"
+SOURCE_GUNS = RES / "data" / MOD_ID / "data" / "guns"
+# Language files of the mod itself (settings names, Step 6), packed as normal mod resources.
+LANG = MV / "lang"
+LANG_FILES = ("en_us.json", "de_de.json")
+LANG_DIR = f"assets/{MOD_ID}/lang"
+SETTINGS_PREFIX = f"{MOD_ID}.configuration."
 
 # Content formats (see PLAN.md). The source in src/main/resources is format C.
 FORMATS = {
@@ -316,6 +322,32 @@ def check_content(folder, fmt):
     return problems
 
 
+def gun_ids():
+    """The id of every gun in the source content, from its gun data file name."""
+    return sorted(p.name[:-len("_data.json")] for p in SOURCE_GUNS.glob("*_data.json"))
+
+
+def check_lang():
+    """Return problems with the mod's language files: invalid, empty values, differing keys, missing gun names."""
+    problems, keys = [], {}
+    for name in LANG_FILES:
+        try:
+            data = json.loads((LANG / name).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            problems.append(f"{name}: {error}")
+            continue
+        keys[name] = set(data)
+        problems += [f"{name}: {key} is empty" for key, value in data.items() if not str(value).strip()]
+        for gun in gun_ids():
+            key = f"{SETTINGS_PREFIX}damage.{gun}"
+            problems += [f"{name}: {k} missing" for k in (key, key + ".tooltip") if k not in data]
+    if len(keys) == len(LANG_FILES):
+        every = set.union(*keys.values())
+        for name, found in keys.items():
+            problems += [f"{name}: {key} missing" for key in sorted(every - found)]
+    return problems
+
+
 def ingredient_tag(item):
     """Return the tag an ingredient uses, or None for a plain item."""
     if isinstance(item, str):
@@ -360,6 +392,8 @@ def build_target(name, spec, content):
         for path in sorted(classes.rglob("*.class")):
             jar.write(path, path.relative_to(classes).as_posix())
         jar.write(RES / "logo.png", "logo.png")
+        for lang in LANG_FILES:
+            jar.write(LANG / lang, f"{LANG_DIR}/{lang}")
         index = []
         for rel, path in content_files(content):
             jar.write(path, f"{PACK_DIR}/{rel}")
@@ -374,8 +408,9 @@ def check_jar(jar_path, spec, content):
     with zipfile.ZipFile(jar_path) as jar:
         names = set(jar.namelist())
         meta_name = LOADERS[spec["loader"]]["meta"]
-        required = ["me/xjqsh/Fallout.class", "me/xjqsh/PackExporter.class", "logo.png", meta_name,
-                    f"{PACK_DIR}/gunpack.meta.json", f"{PACK_DIR}.index"]
+        required = ["me/xjqsh/Fallout.class", "me/xjqsh/PackExporter.class", "me/xjqsh/Settings.class",
+                    "logo.png", meta_name, f"{PACK_DIR}/gunpack.meta.json", f"{PACK_DIR}.index"]
+        required += [f"{LANG_DIR}/{lang}" for lang in LANG_FILES]
         problems += [f"missing {r}" for r in required if r not in names]
         others = [loader["meta"] for loader in LOADERS.values() if loader["meta"] != meta_name]
         problems += [f"metadata of another loader: {o}" for o in others if o in names]
@@ -497,7 +532,7 @@ def main():
         folder = write_content(fmt, CONTENT / fmt)
         if report(f"content {fmt}", check_content(folder, fmt)):
             failed_formats.add(fmt)
-    failed = bool(failed_formats)
+    failed = report("language files", check_lang()) or bool(failed_formats)
     for name in targets:
         spec = TARGETS[name]
         if spec["format"] in failed_formats:

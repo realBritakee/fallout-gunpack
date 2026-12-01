@@ -1,5 +1,7 @@
 """Tests for the content converter and checks. Run: python -m unittest discover multiversion"""
 import json
+import os
+import re
 import shutil
 import subprocess
 import sys
@@ -206,6 +208,108 @@ class PublishMatrix(unittest.TestCase):
                        "matrix.file", "matrix.dependencies",
                        "secrets.MODRINTH_TOKEN", "secrets.CURSEFORGE_TOKEN", "unittest discover multiversion"):
             self.assertIn(needed, workflow)
+
+
+def scaled_bullet(data, factor):
+    """Expected gun data after scaling: every damage number inside "bullet" multiplied, nothing else."""
+    def scale(node):
+        if isinstance(node, dict):
+            return {k: round(v * factor, 2) if k == "damage" and isinstance(v, (int, float)) else scale(v)
+                    for k, v in node.items()}
+        if isinstance(node, list):
+            return [scale(v) for v in node]
+        return node
+    return {**data, "bullet": scale(data["bullet"])}
+
+
+class JavaSettings(unittest.TestCase):
+    """Runs the shared settings code (multiversion/loaders/common) through the test-only SettingsTool."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.temp = Path(tempfile.mkdtemp())
+        javac = build.find_javac()
+        cls.java = str(Path(javac).with_name("java" + Path(javac).suffix))
+        classes = cls.temp / "classes"
+        build.run([javac, "--release", "17", "-d", str(classes)]
+                  + build.java_files(build.MV / "loaders" / "common") + build.java_files(build.MV / "tests"))
+        content = build.write_content("B", cls.temp / "content-B")
+        shutil.rmtree(build.WORK, ignore_errors=True)
+        jar = build.build_target("1.20.1-fabric", build.TARGETS["1.20.1-fabric"], content)
+        shutil.rmtree(build.WORK, ignore_errors=True)
+        cls.classpath = str(classes) + os.pathsep + str(jar)
+        cls.content = content
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.temp, ignore_errors=True)
+
+    def tool(self, *args):
+        result = subprocess.run([self.java, "-cp", self.classpath, "me.xjqsh.SettingsTool", *map(str, args)],
+                                capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result
+
+    def test_settings_keys_match_both_language_files(self):
+        keys = set(self.tool("keys", *build.gun_ids()).stdout.split())
+        for name in build.LANG_FILES:
+            lang = set(json.loads((build.LANG / name).read_text(encoding="utf-8")))
+            self.assertEqual(keys, lang, name)
+        self.assertEqual(build.check_lang(), [])
+
+    def test_close_range_damage_of_every_gun(self):
+        # The setting shows what TaCZ's tooltip shows: the first distance-table entry, else the base damage.
+        for gun in build.gun_ids():
+            path = build.SOURCE_GUNS / f"{gun}_data.json"
+            bullet = build.load_json(path.read_bytes())["bullet"]
+            table = bullet.get("extra_damage", {}).get("damage_adjust")
+            expected = table[0]["damage"] if table else bullet["damage"]
+            self.assertEqual(float(self.tool("base", path).stdout), expected, gun)
+
+    def test_scaling_changes_only_bullet_damage_and_keeps_comments(self):
+        for gun in build.gun_ids():
+            path = build.SOURCE_GUNS / f"{gun}_data.json"
+            out = self.temp / f"{gun}_scaled.json"
+            self.tool("scale", path, 2.5, out)
+            original = build.load_json(path.read_bytes())
+            self.assertEqual(build.load_json(out.read_bytes()), scaled_bullet(original, 2.5), gun)
+            self.assertEqual(out.read_text(encoding="utf-8").count("//"),
+                             path.read_text(encoding="utf-8").count("//"), gun)
+
+    def test_settings_file_drives_the_exported_pack(self):
+        game = self.temp / "game"
+        other = game / "tacz" / "other_pack" / "keep.txt"
+        other.parent.mkdir(parents=True)
+        other.write_text("x", encoding="utf-8")
+        config = game / "config" / "tacz_fallout-startup.toml"
+        pack = game / "tacz" / "fallout_gunpack"
+        gun_file = "data/tacz_fallout/data/guns/{}_data.json"
+
+        self.tool("export", game)
+        self.assertIn("multiplier = 1.0", config.read_text(encoding="utf-8"))
+        for rel, path in build.content_files(self.content):
+            self.assertEqual((pack / rel).read_bytes(), path.read_bytes(), rel)
+
+        text = config.read_text(encoding="utf-8")
+        for key, value in (("guns", "false"), ("multiplier", "2.0"), ("10mm_pistol", "22.0"), ("ammo", "maybe")):
+            text = re.sub(rf"(?m)^(\s*){key} = .*$", rf"\g<1>{key} = {value}", text)
+        config.write_text(text, encoding="utf-8")
+        result = self.tool("export", game)
+        self.assertIn("recipes.ammo = maybe is not valid", result.stderr)
+        self.assertFalse(list((pack / "data/tacz_fallout/recipes/gun").glob("*.json")))
+        self.assertTrue(list((pack / "data/tacz_fallout/recipes/ammo").glob("*.json")))
+        damage = {gun: build.load_json((pack / gun_file.format(gun)).read_bytes())["bullet"]["damage"]
+                  for gun in ("10mm_pistol", "assault_rifle")}
+        self.assertEqual(damage, {"10mm_pistol": 40, "assault_rifle": 14})
+        saved = config.read_text(encoding="utf-8")
+        self.assertIn("multiplier = 2.0", saved)
+        self.assertIn("ammo = true", saved)
+
+        config.write_text(saved.replace("enabled = true", "enabled = false"), encoding="utf-8")
+        self.tool("export", game)
+        self.assertFalse(pack.exists())
+        self.assertTrue(other.exists())
+        self.assertTrue(config.exists())
 
 
 if __name__ == "__main__":
