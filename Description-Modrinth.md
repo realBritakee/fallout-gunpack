@@ -61,6 +61,7 @@ Modrinth: paste this file into the description field. (CurseForge uses Descripti
 <tr><td>1.21.1</td><td>NeoForge</td><td>TaCZ 1.2.0+</td></tr>
 <tr><td>26.3</td><td>NeoForge</td><td>TaCZ Reforged 1.1.8+</td></tr>
 </table>
+<p><b>TaCZ Reforged is not on Modrinth.</b> The versions that need it (Fabric/Quilt 1.20.1, 1.21.1 and 26.3, and NeoForge 26.3) list the normal TaCZ as their dependency here, but you need <a href="https://www.curseforge.com/minecraft/mc-mods/tacz-reforged">TaCZ Reforged from CurseForge</a> for them.</p>
 
 <h3>Crafting</h3>
 <ul>
