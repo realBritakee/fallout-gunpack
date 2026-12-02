@@ -13,6 +13,10 @@ public class GunItemBuilder {
         throw new UnsupportedOperationException("stub");
     }
 
+    public GunItemBuilder setFireMode(com.tacz.guns.api.item.gun.FireMode fireMode) {
+        throw new UnsupportedOperationException("stub");
+    }
+
     public GunItemBuilder setAmmoInBarrel(boolean inBarrel) {
         throw new UnsupportedOperationException("stub");
     }
