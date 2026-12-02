@@ -274,7 +274,8 @@ class PublishMatrix(unittest.TestCase):
         self.assertEqual(fabric["name"], f"[UNOFFICIAL] [TACZ] Fallout Gunpack - v{build.VERSION}")
         self.assertEqual(fabric["game_versions"], "26.3")
         self.assertEqual(fabric["loaders"].split("\n"), ["fabric", "quilt"])
-        self.assertIn("ignore:modrinth", fabric["dependencies"])
+        self.assertIn("modrinth:SzzJttH8", fabric["dependencies"])
+        self.assertIn("curseforge:tacz-reforged", fabric["dependencies"])
         forge = entries["1.18.2-forge"]
         self.assertEqual((forge["game_versions"], forge["loaders"]), ("1.18.2", "forge"))
         self.assertIn("modrinth:SzzJttH8", forge["dependencies"])
@@ -381,7 +382,7 @@ class HubTargets(unittest.TestCase):
         deps = {j["file"]: j["required"][0] for j in build.hub_targets(names=list(build.TARGETS))["jars"]}
         self.assertEqual(deps[build.jar_name("1.20.1-forge")],
                          "tacz{modrinth:SzzJttH8}{curseforge:timeless-and-classics-zero}")
-        self.assertEqual(deps[build.jar_name("26.3-fabric")], "tacz{curseforge:tacz-reforged}")
+        self.assertEqual(deps[build.jar_name("26.3-fabric")], "tacz{modrinth:SzzJttH8}{curseforge:tacz-reforged}")
 
     def test_dist_holds_the_jars_and_targets_json(self):
         with tempfile.TemporaryDirectory() as tmp:
