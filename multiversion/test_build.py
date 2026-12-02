@@ -306,13 +306,8 @@ class PublishMatrix(unittest.TestCase):
         self.assertFalse(beta & release)
         self.assertIn(f"{build.VERSION}-beta.1+mc26.3-fabric", beta)
 
-    def test_old_direct_workflow_uses_the_matrix_and_the_release_tag_check(self):
-        workflow = (build.ROOT / ".github/workflows/release-direct.yml").read_text(encoding="utf-8")
-        for needed in ("build.py release-info", "outputs.publish == 'true'", "outputs.version_type",
-                       "matrix.file", "matrix.dependencies",
-                       "secrets.MODRINTH_TOKEN", "secrets.CURSEFORGE_TOKEN", "unittest discover multiversion"):
-            self.assertIn(needed, workflow)
-        self.assertNotIn("release:\n    types", workflow)  # must not start together with the hub workflow
+    def test_the_old_direct_upload_workflow_is_gone(self):
+        self.assertFalse((build.ROOT / ".github/workflows/release-direct.yml").exists())
 
     def test_hub_workflow_is_set_up_for_this_project(self):
         workflow = (build.ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
