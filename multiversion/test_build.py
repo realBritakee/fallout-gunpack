@@ -282,12 +282,70 @@ class PublishMatrix(unittest.TestCase):
         self.assertFalse(beta & release)
         self.assertIn(f"{build.VERSION}-beta.1+mc26.3-fabric", beta)
 
-    def test_workflow_uses_the_matrix_and_the_release_tag_check(self):
-        workflow = (build.ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+    def test_old_direct_workflow_uses_the_matrix_and_the_release_tag_check(self):
+        workflow = (build.ROOT / ".github/workflows/release-direct.yml").read_text(encoding="utf-8")
         for needed in ("build.py release-info", "outputs.publish == 'true'", "outputs.version_type",
                        "matrix.file", "matrix.dependencies",
                        "secrets.MODRINTH_TOKEN", "secrets.CURSEFORGE_TOKEN", "unittest discover multiversion"):
             self.assertIn(needed, workflow)
+        self.assertNotIn("release:\n    types", workflow)  # must not start together with the hub workflow
+
+    def test_hub_workflow_is_set_up_for_this_project(self):
+        workflow = (build.ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        for needed in ('HUB_SLUG: "fallout-gunpack"', 'TAG_MC_SUFFIX: "false"', "JARS_DIR: dist",
+                       "python multiversion/build.py version", "unittest discover multiversion",
+                       "RELEASE_VERSION: ${{ steps.info.outputs.version }}", "gh release upload",
+                       "github.token", "secrets.HUB_TOKEN"):
+            self.assertIn(needed, workflow)
+        self.assertNotIn("{{HUB_SLUG}}", workflow)  # no template placeholder left
+        self.assertNotIn("{{PROJECT_NAME}}", workflow)
+        self.assertNotIn("secrets.MODRINTH_TOKEN", workflow)
+        self.assertNotIn("secrets.CURSEFORGE_TOKEN", workflow)
+        # the hub token must never create the repository release
+        upload = workflow.split("Attach the jars to this repository's release")[1].split("- name:")[0]
+        self.assertNotIn("HUB_TOKEN", upload)
+
+
+class HubTargets(unittest.TestCase):
+    HUB_LOADERS = {"fabric", "forge", "neoforge", "quilt"}
+
+    def test_every_jar_is_listed_once_with_allowed_loaders(self):
+        jars = build.hub_targets()["jars"]
+        self.assertEqual([j["file"] for j in jars], [build.jar_name(n) for n in build.TARGETS])
+        for jar in jars:
+            self.assertTrue(set(jar["loaders"]) <= self.HUB_LOADERS, jar["file"])
+            self.assertTrue(jar["minecraft"] and jar["required"], jar["file"])
+
+    def test_versions_equal_the_direct_upload_names(self):
+        for jar, entry in zip(build.hub_targets()["jars"], build.publish_matrix()["include"]):
+            self.assertEqual(jar["version"], entry["version"])
+            self.assertEqual(jar["loaders"], entry["loaders"].split("\n"))
+            self.assertEqual([jar["minecraft"][0]], entry["game_versions"].split())
+
+    def test_beta_version_starts_with_the_release_version(self):
+        for jar in build.hub_targets("0.2.1-beta.1")["jars"]:
+            self.assertTrue(jar["version"].startswith("0.2.1-beta.1+mc"))
+
+    def test_dependency_names_a_project_per_platform(self):
+        deps = {j["file"]: j["required"][0] for j in build.hub_targets()["jars"]}
+        self.assertEqual(deps[build.jar_name("1.20.1-forge")],
+                         "tacz{modrinth:SzzJttH8}{curseforge:timeless-and-classics-zero}")
+        self.assertEqual(deps[build.jar_name("26.3-fabric")], "tacz{curseforge:tacz-reforged}")
+
+    def test_dist_holds_the_jars_and_targets_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old_root, old_out = build.ROOT, build.OUT
+            build.ROOT, build.OUT = Path(tmp), Path(tmp) / "out"
+            try:
+                build.OUT.mkdir()
+                for name in build.TARGETS:
+                    (build.OUT / build.jar_name(name)).write_bytes(b"jar")
+                build.write_dist("0.2.1-test.1")
+                data = json.loads((Path(tmp) / "dist" / "targets.json").read_text(encoding="utf-8"))
+                self.assertEqual(sorted(p.name for p in (Path(tmp) / "dist").glob("*.jar")),
+                                 sorted(j["file"] for j in data["jars"]))
+            finally:
+                build.ROOT, build.OUT = old_root, old_out
 
 
 def scaled_bullet(data, factor):

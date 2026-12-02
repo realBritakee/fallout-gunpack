@@ -577,6 +577,39 @@ def publish_matrix(suffix=""):
     return {"include": [publish_entry(name, spec, suffix) for name, spec in TARGETS.items()]}
 
 
+def hub_dependency(name):
+    """The TaCZ dependency of a target as a hub targets.json entry: slug plus its project on each platform."""
+    return re.sub(r"\(required\)|#\(.*\)$", "", TACZ_DEPENDENCY[TARGET_TACZ[name]])
+
+
+def hub_targets(release_version=VERSION):
+    """The hub's dist/targets.json: one entry per jar. Each jar gets the version <release>+mc<target>.
+
+    release_version is the version of the hub release (the tag's version, for example 0.2.1-beta.1).
+    """
+    jars = []
+    for name, spec in TARGETS.items():
+        jars.append({
+            "file": jar_name(name),
+            "minecraft": [name.split("-", 1)[0]],
+            "loaders": PUBLISH_LOADERS[spec["loader"]],
+            "required": [hub_dependency(name)],
+            "optional": [],
+            "version": f"{release_version}+mc{name}",
+        })
+    return {"jars": jars}
+
+
+def write_dist(release_version=VERSION):
+    """Copy the built jars to dist/ and write dist/targets.json next to them (the hub build contract)."""
+    dist = ROOT / "dist"
+    shutil.rmtree(dist, ignore_errors=True)
+    dist.mkdir()
+    for name in TARGETS:
+        shutil.copy2(OUT / jar_name(name), dist / jar_name(name))
+    (dist / "targets.json").write_text(json.dumps(hub_targets(release_version), indent=2) + "\n", encoding="utf-8")
+
+
 def report(label, problems):
     """Print the result of one check; return True if it failed."""
     print(f"{'OK  ' if not problems else 'FAIL'} {label}")
@@ -622,6 +655,10 @@ def main():
         jar_path = build_target(name, spec, content)
         failed = report(jar_path.name, check_jar(jar_path, spec, content)) or failed
     shutil.rmtree(WORK, ignore_errors=True)
+    if not failed and not args:
+        # The hub release version comes from the workflow (RELEASE_VERSION, for example 0.2.1-beta.1).
+        write_dist(os.environ.get("RELEASE_VERSION") or VERSION)
+        print("OK   dist/ and targets.json")
     sys.exit(1 if failed else 0)
 
 
