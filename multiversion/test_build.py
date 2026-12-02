@@ -182,15 +182,17 @@ class Metadata(unittest.TestCase):
 
 
 class CreativeTab(unittest.TestCase):
-    """The creative tab (Step 8): real code only in targets with an overlay, the default does nothing."""
+    """The creative tab (Step 8): real code in every target with overlays, the default does nothing."""
+
+    # Every target except 1.21.1 NeoForge, where TaCZ 1.2.0 has its own pack filter.
+    WITHOUT_TAB = {"1.21.1-neoforge"}
 
     @classmethod
     def setUpClass(cls):
         cls.temp = Path(tempfile.mkdtemp())
         shutil.rmtree(build.WORK, ignore_errors=True)
         cls.jars = {}
-        for name in ("1.21.1-neoforge", "26.3-neoforge", "1.20.1-fabric"):
-            spec = build.TARGETS[name]
+        for name, spec in build.TARGETS.items():
             content = build.write_content(spec["format"], cls.temp / f"content-{spec['format']}")
             cls.jars[name] = (build.build_target(name, spec, content), spec, content)
 
@@ -199,30 +201,40 @@ class CreativeTab(unittest.TestCase):
         shutil.rmtree(build.WORK, ignore_errors=True)
         shutil.rmtree(cls.temp, ignore_errors=True)
 
-    def test_only_the_overlay_target_has_the_tab_code(self):
+    def test_every_target_but_one_has_the_tab_code_and_passes_its_check(self):
         import zipfile
         for name, (jar_path, spec, content) in self.jars.items():
             with zipfile.ZipFile(jar_path) as jar:
-                has_tab = build.TAB_MARKER in jar.read("me/xjqsh/FalloutTab.class") \
-                    if "me/xjqsh/FalloutTab.class" in jar.namelist() else False
-            self.assertEqual(has_tab, name == "26.3-neoforge", name)
+                names = set(jar.namelist())
+            self.assertIn("me/xjqsh/FalloutTab.class", names, name)
+            self.assertEqual(build.TAB_ITEMS in names, name not in self.WITHOUT_TAB, name)
             self.assertEqual(build.check_jar(jar_path, spec, content), [], name)
 
     def test_check_reports_a_tab_that_does_not_match_the_target(self):
         jar_path, spec, content = self.jars["26.3-neoforge"]
-        without_overlay = {k: v for k, v in spec.items() if k != "overlay"}
-        problems = build.check_jar(jar_path, without_overlay, content)
+        problems = build.check_jar(jar_path, {k: v for k, v in spec.items() if k != "overlays"}, content)
         self.assertTrue(any("creative tab code" in p for p in problems), problems)
 
-    def test_overlay_replaces_only_its_own_files(self):
-        base = {Path(p).name for p in build.loader_sources("neoforge")}
-        overlay = {Path(p).name for p in build.loader_sources("neoforge", "neoforge-26.3")}
-        self.assertEqual(base, overlay)
+    def test_overlays_replace_only_files_of_the_same_path(self):
+        base = {Path(p).name for p in build.loader_sources("fabric")}
+        for name, spec in build.TARGETS.items():
+            if spec["loader"] == "fabric":
+                files = {Path(p).name for p in build.loader_sources("fabric", spec.get("overlays", ()))}
+                self.assertTrue(base <= files, name)
+                self.assertEqual(len(build.loader_sources("fabric", spec.get("overlays", ()))),
+                                 len(files), name)
 
     def test_tab_title_is_in_both_language_files(self):
         for name in build.LANG_FILES:
             lang = json.loads((build.LANG / name).read_text(encoding="utf-8"))
             self.assertTrue(lang[build.TAB_LANG_KEY].strip(), name)
+
+    def test_every_overlay_and_stub_folder_of_a_target_exists(self):
+        for name, spec in build.TARGETS.items():
+            for overlay in spec.get("overlays", ()):
+                self.assertTrue((build.MV / "loaders" / overlay).is_dir(), f"{name}: {overlay}")
+            for stubs in spec.get("stubs", ()):
+                self.assertTrue((build.MV / "stubs" / stubs).is_dir(), f"{name}: {stubs}")
 
 
 class PublishMatrix(unittest.TestCase):
@@ -333,6 +345,15 @@ class JavaSettings(unittest.TestCase):
             table = bullet.get("extra_damage", {}).get("damage_adjust")
             expected = table[0]["damage"] if table else bullet["damage"]
             self.assertEqual(float(self.tool("base", path).stdout), expected, gun)
+
+    def test_tab_guns_come_loaded_with_their_magazine_size(self):
+        # The tab fills each gun with its "ammo_amount" (the rocket launcher is a one-shot gun: 1).
+        for gun in build.gun_ids():
+            data = build.load_json((build.SOURCE_GUNS / f"{gun}_data.json").read_bytes())
+            self.assertEqual(int(self.tool("ammo", gun).stdout), data["ammo_amount"], gun)
+        self.assertEqual(self.tool("ids", "guns").stdout.split(), build.gun_ids())
+        self.assertEqual(len(self.tool("ids", "ammo").stdout.split()), 3)
+        self.assertEqual(self.tool("ids", "attachments").stdout.split(), ["scope_dzj08"])
 
     def test_scaling_changes_only_bullet_damage_and_keeps_comments(self):
         for gun in build.gun_ids():

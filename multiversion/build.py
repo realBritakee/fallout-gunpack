@@ -41,7 +41,8 @@ LANG_DIR = f"assets/{MOD_ID}/lang"
 SETTINGS_PREFIX = f"{MOD_ID}.configuration."
 # The creative tab title is the one text in the language files that is not a setting.
 TAB_LANG_KEY = f"itemGroup.tab.{MOD_ID}"
-TAB_MARKER = b"net/minecraft/world/item/CreativeModeTab"
+# The class that lists the tab's items exists only in targets that have a creative tab.
+TAB_ITEMS = "me/xjqsh/TabItems.class"
 
 # Content formats (see PLAN.md). The source in src/main/resources is format C.
 FORMATS = {
@@ -64,26 +65,36 @@ LOADERS = {
 # Ranges follow the TaCZ jar of each target (read 2026-12-01); TaCZ itself enforces its exact loader version.
 _MC_1211 = {"minecraft_range": "[1.21.1,1.21.2)"}
 _MC_263 = {"minecraft_range": "[26.3,26.4)"}
+# The creative tab (Step 8) is Minecraft code per version and loader. A target with "overlays" gets Java files from
+# multiversion/loaders/<overlay> (a file replaces the loader's file of the same path), and "stubs" names the folders
+# in multiversion/stubs with the compile-only stand-ins of the Minecraft classes that code calls.
+# 1.21.1 NeoForge has none: TaCZ 1.2.0 has its own pack filter there.
 TARGETS = {
-    "1.18.2-forge": {"loader": "forge", "format": "A", "values": {
+    "1.18.2-forge": {"loader": "forge", "format": "A", "overlays": ["tab-forge", "forge-legacy"],
+                     "stubs": ["forge-common", "forge-legacy"], "values": {
         "minecraft_range": "[1.18.2,1.19)", "loader_version": "[40,)", "loader_range": "[40,)",
         "tacz_range": "[1.1.4,)", "pack_formats": '"pack_format": 9'}},
-    "1.19.2-forge": {"loader": "forge", "format": "A", "values": {
+    "1.19.2-forge": {"loader": "forge", "format": "A", "overlays": ["tab-forge", "forge-legacy"],
+                     "stubs": ["forge-common", "forge-legacy"], "values": {
         "minecraft_range": "[1.19.2,1.19.3)", "loader_version": "[43,)", "loader_range": "[43,)",
         "tacz_range": "[1.1.4,)", "pack_formats": '"pack_format": 9'}},
-    "1.20.1-forge": {"loader": "forge", "format": "B", "values": {
+    "1.20.1-forge": {"loader": "forge", "format": "B", "overlays": ["tab-forge", "forge-1.20.1"],
+                     "stubs": ["forge-common", "forge-1.20.1"], "values": {
         "minecraft_range": "[1.20.1,1.20.2)", "loader_version": "[47,)", "loader_range": "[47,)",
         "tacz_range": "[1.1.8,)", "pack_formats": '"pack_format": 15'}},
-    "1.20.1-fabric": {"loader": "fabric", "format": "B", "values": {
+    "1.20.1-fabric": {"loader": "fabric", "format": "B", "overlays": ["tab-fabric", "fabric-1.20.1"],
+                      "stubs": ["fabric-intermediary"], "values": {
         "minecraft_range": ">=1.20.1 <1.20.2", "loader_range": ">=0.15.0", "tacz_range": ">=1.1.8"}},
     "1.21.1-neoforge": {"loader": "neoforge", "format": "C", "values": {
         **_MC_1211, "loader_version": "[4,)", "loader_range": "[21.1,)", "tacz_range": "[1.1.4,)"}},
-    "1.21.1-fabric": {"loader": "fabric", "format": "C", "values": {
+    "1.21.1-fabric": {"loader": "fabric", "format": "C", "overlays": ["tab-fabric", "fabric-1.21.1"],
+                      "stubs": ["fabric-intermediary"], "values": {
         "minecraft_range": ">=1.21.1 <1.21.2", "loader_range": ">=0.15.0", "tacz_range": ">=1.1.8"}},
-    # "overlay": Java files in multiversion/loaders/<overlay> replace the loader's (here: the creative tab).
-    "26.3-neoforge": {"loader": "neoforge", "format": "D", "overlay": "neoforge-26.3", "values": {
+    "26.3-neoforge": {"loader": "neoforge", "format": "D", "overlays": ["tab-26.3", "neoforge-26.3"],
+                      "stubs": ["26.3"], "values": {
         **_MC_263, "loader_version": "[1,)", "loader_range": "[26.3.0.4-beta,)", "tacz_range": "[1.1.8,)"}},
-    "26.3-fabric": {"loader": "fabric", "format": "D", "values": {
+    "26.3-fabric": {"loader": "fabric", "format": "D", "overlays": ["tab-26.3", "fabric-26.3"],
+                    "stubs": ["26.3"], "values": {
         "minecraft_range": ">=26.3 <26.4", "loader_range": ">=0.15.0", "tacz_range": ">=1.1.8"}},
 }
 
@@ -151,34 +162,41 @@ def java_files(folder):
     return [str(p) for p in folder.rglob("*.java")]
 
 
-def loader_sources(loader, overlay=None):
-    """The Java files of a loader folder; a file of the overlay folder replaces the loader file of the same path."""
-    folder = MV / "loaders" / loader
-    if not overlay:
-        return java_files(folder)
-    overlay_folder = MV / "loaders" / overlay
-    replaced = {p.relative_to(overlay_folder) for p in overlay_folder.rglob("*.java")}
-    return [str(p) for p in folder.rglob("*.java") if p.relative_to(folder) not in replaced] \
-        + java_files(overlay_folder)
+def loader_sources(loader, overlays=()):
+    """The Java files of a loader folder; a file of an overlay folder replaces the file of the same path."""
+    files = {}
+    for name in (loader, *overlays):
+        folder = MV / "loaders" / name
+        files.update({p.relative_to(folder): str(p) for p in folder.rglob("*.java")})
+    return list(files.values())
 
 
-def compile_loader(loader, overlay=None):
-    """Compile the common code and one loader's entry class once per run; return the class folder.
-
-    An overlay (a folder next to the loader's, for example neoforge-26.3) adds or replaces Java files for the
-    Minecraft versions that need their own code, such as the creative tab.
-    """
-    classes_out = WORK / f"classes-{overlay or loader}"
-    if classes_out.exists():
-        return classes_out
-    javac = find_javac()
-    stubs_out = WORK / "stubs"
+def compile_stubs(stub_sets):
+    """Compile the loader stubs plus the given stub sets (multiversion/stubs/<name>) once per run."""
+    stubs_out = WORK / ("stubs-" + "-".join(stub_sets) if stub_sets else "stubs")
     if not stubs_out.exists():
         stubs_out.mkdir(parents=True)
-        run([javac, "--release", "17", "-d", str(stubs_out)] + java_files(MV / "compile-stubs"))
+        sources = java_files(MV / "compile-stubs")
+        for name in stub_sets:
+            sources += java_files(MV / "stubs" / name)
+        run([find_javac(), "--release", "17", "-d", str(stubs_out)] + sources)
+    return stubs_out
+
+
+def compile_loader(loader, overlays=(), stub_sets=()):
+    """Compile the common code and one loader's entry class once per run; return the class folder.
+
+    Overlays (folders next to the loader's, for example neoforge-26.3) add or replace Java files for the Minecraft
+    versions that need their own code, such as the creative tab; stub sets hold the compile-only stand-ins of the
+    Minecraft classes that code calls.
+    """
+    classes_out = WORK / ("classes-" + "-".join((loader, *overlays)))
+    if classes_out.exists():
+        return classes_out
+    stubs_out = compile_stubs(stub_sets)
     classes_out.mkdir(parents=True)
-    run([javac, "--release", "17", "-cp", str(stubs_out), "-d", str(classes_out)]
-        + java_files(MV / "loaders" / "common") + loader_sources(loader, overlay))
+    run([find_javac(), "--release", "17", "-cp", str(stubs_out), "-d", str(classes_out)]
+        + java_files(MV / "loaders" / "common") + loader_sources(loader, overlays))
     return classes_out
 
 
@@ -432,7 +450,7 @@ def jar_name(name):
 
 
 def build_target(name, spec, content):
-    classes = compile_loader(spec["loader"], spec.get("overlay"))
+    classes = compile_loader(spec["loader"], spec.get("overlays", ()), spec.get("stubs", ()))
     jar_path = OUT / jar_name(name)
     jar_path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(jar_path, "w", zipfile.ZIP_DEFLATED) as jar:
@@ -478,20 +496,17 @@ def check_jar(jar_path, spec, content):
             if set(listed) != packed or len(listed) != len(packed):
                 problems.append(f"index lists {len(listed)} files, jar holds {len(packed)}")
         problems += [f"stub packaged: {n}" for n in names if n.startswith(("com/tacz/", "net/"))]
-        problems += check_creative_tab(jar, names, spec)
+        problems += check_creative_tab(names, spec)
     return problems
 
 
-def check_creative_tab(jar, names, spec):
-    """Only a target with an overlay holds a real creative tab; the others keep the empty default."""
-    tab = "me/xjqsh/FalloutTab.class"
-    if spec["loader"] != "neoforge":
-        return [f"{tab} in a loader without a tab"] if tab in names else []
-    if tab not in names:
-        return [f"missing {tab}"]
-    real = TAB_MARKER in jar.read(tab)
-    if bool(spec.get("overlay")) != real:
-        return [f"{tab} {'has' if real else 'lacks'} the creative tab code, target says overlay={spec.get('overlay')}"]
+def check_creative_tab(names, spec):
+    """Every loader has FalloutTab; only a target with overlays holds a real tab (its item list, TabItems)."""
+    if "me/xjqsh/FalloutTab.class" not in names:
+        return ["missing me/xjqsh/FalloutTab.class"]
+    real = TAB_ITEMS in names
+    if bool(spec.get("overlays")) != real:
+        return [f"creative tab code {'present' if real else 'missing'}, target says overlays={spec.get('overlays')}"]
     return []
 
 

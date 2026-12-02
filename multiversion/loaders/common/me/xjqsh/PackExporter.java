@@ -34,15 +34,18 @@ public final class PackExporter {
     static final String INDEX = "data/tacz_fallout/index/";
     /** The per-gun lists of allowed attachments; TaCZ allows nothing on a gun without one. */
     static final String ATTACHMENT_TAGS = "data/tacz_fallout/tacz_tags/attachments/allow_attachments/";
+    static final Pattern AMMO_AMOUNT = Pattern.compile("\"ammo_amount\"\\s*:\\s*(\\d+)");
     static final Pattern RECIPE = Pattern.compile("data/tacz_fallout/recipes?/([^/]+)/.+");
 
     private PackExporter() {
     }
 
     /** Forge, Fabric and Quilt: settings from the plain config file, then the pack. */
-    public static void exportWithConfigFile(Path gameDir) {
+    public static Settings exportWithConfigFile(Path gameDir) {
         Path file = gameDir.resolve("config").resolve(Settings.FILE_NAME);
-        export(gameDir, PlainConfig.load(file, new Settings(gunDefaults())));
+        Settings settings = PlainConfig.load(file, new Settings(gunDefaults()));
+        export(gameDir, settings);
+        return settings;
     }
 
     /** Every gun of the pack with its close-range damage (what TaCZ's tooltip shows); empty if unreadable. */
@@ -76,6 +79,17 @@ public final class PackExporter {
             System.err.println("[Fallout Gunpack] Could not read the " + kind + " list: " + e);
         }
         return ids;
+    }
+
+    /** The magazine size of a gun (its "ammo_amount" in the gun data); 0 if unreadable. */
+    public static int ammoAmount(String gun) {
+        try {
+            Matcher matcher = AMMO_AMOUNT.matcher(readText(GUN_DATA + gun + GUN_DATA_END));
+            return matcher.find() ? Integer.parseInt(matcher.group(1)) : 0;
+        } catch (IOException | RuntimeException e) {
+            System.err.println("[Fallout Gunpack] Could not read the magazine size of " + gun + ": " + e);
+            return 0;
+        }
     }
 
     public static void export(Path gameDir, Settings settings) {

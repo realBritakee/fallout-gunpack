@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- Creative tab "Fallout Gunpack" (guns, ammo, scope; items also stay in TaCZ's tabs) for Minecraft 26.3 on NeoForge, where TaCZ Reforged has no pack filter. Setting `general.creative_tab` (default on, English and German texts). Other targets follow; 1.21.1 NeoForge keeps TaCZ's own tab. 37 unit tests and the build for all 8 jars pass; confirmed in game on 26.3 NeoForge.
+- Creative tab "Fallout Gunpack" (guns, ammo, scope; items also stay in TaCZ's tabs), for versions where TaCZ has no pack filter. Setting `general.creative_tab` (default on, English and German texts). Written for every target without TaCZ's own pack filter: 26.3 NeoForge and Fabric, 1.21.1 Fabric, 1.20.1 Fabric and Forge, 1.19.2 Forge, 1.18.2 Forge (1.21.1 NeoForge keeps TaCZ's own tab). 38 unit tests and the build for all 8 jars pass; every tab compiles against the real game jars; confirmed in game on 26.3 NeoForge only so far.
 
 ## [0.2.1] - 2026-12-01 - attachments fit the guns (issue #2)
 

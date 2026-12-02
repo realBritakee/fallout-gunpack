@@ -30,6 +30,12 @@ public final class SettingsTool {
                 String scaled = GunDamage.scale(read(args[1]), Double.parseDouble(args[2]));
                 Files.writeString(Paths.get(args[3]), scaled, StandardCharsets.UTF_8);
                 break;
+            case "ammo":
+                System.out.println(PackExporter.ammoAmount(args[1]));
+                break;
+            case "ids":
+                PackExporter.itemIds(args[1]).forEach(System.out::println);
+                break;
             case "export":
                 PackExporter.exportWithConfigFile(Paths.get(args[1]));
                 break;

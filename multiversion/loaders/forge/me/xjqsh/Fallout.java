@@ -12,11 +12,15 @@ public class Fallout {
 
     // Forge 1.19.2 and newer hand the loading context to this constructor (the form TaCZ itself uses).
     public Fallout(FMLJavaModLoadingContext context) {
-        PackExporter.exportWithConfigFile(Paths.get(""));
+        start();
     }
 
     // Forge 1.18.2 only calls a constructor without arguments.
     public Fallout() {
-        PackExporter.exportWithConfigFile(Paths.get(""));
+        start();
+    }
+
+    private static void start() {
+        FalloutTab.register(PackExporter.exportWithConfigFile(Paths.get("")));
     }
 }

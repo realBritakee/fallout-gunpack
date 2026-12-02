@@ -13,7 +13,8 @@
   "icon": "logo.png",
   "environment": "*",
   "entrypoints": {
-    "preLaunch": ["me.xjqsh.Fallout"]
+    "preLaunch": ["me.xjqsh.Fallout"],
+    "main": ["me.xjqsh.Fallout"]
   },
   "depends": {
     "fabricloader": "${loader_range}",

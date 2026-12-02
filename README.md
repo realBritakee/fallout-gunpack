@@ -85,7 +85,7 @@ All settings are in `config/tacz_fallout-startup.toml` and take effect after a r
 | Setting | Default | What it does |
 |---|---|---|
 | `general.enabled` | `true` | Load the gun pack. `false` removes the pack from the `tacz` folder. |
-| `general.creative_tab` | `true` | Show the Fallout Gunpack creative tab (26.3 NeoForge only for now). `false` removes it. |
+| `general.creative_tab` | `true` | Show the Fallout Gunpack creative tab (not on 1.21.1 NeoForge, where TaCZ has its own). `false` removes it. |
 | `general.attachments` | `true` | Allow TaCZ attachments (sights, muzzles, magazines, stocks) on the Fallout guns that have attachment slots. `false` leaves the attachment lists out. |
 | `recipes.guns`, `recipes.ammo`, `recipes.scope` | `true` | Offer the Fallout gun, ammo and scope recipes. |
 | `damage.multiplier` | `1.0` | Multiplies the damage of every Fallout gun (0 to 10). |
