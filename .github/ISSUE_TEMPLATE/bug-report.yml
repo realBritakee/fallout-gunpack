@@ -1,0 +1,80 @@
+name: Bug report
+description: Something does not work, a gun misbehaves or the game crashes.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. One problem per report, please.
+        This is an unofficial port. Problems with TaCZ itself (other guns, menus, controls) belong to the TaCZ project.
+  - type: input
+    id: version
+    attributes:
+      label: Fallout Gunpack version
+      description: The version in the jar's name, for example tacz_fallout-neoforge-1.21.1-0.2.1.jar.
+      placeholder: "0.2.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: target
+    attributes:
+      label: Minecraft version and loader
+      options:
+        - 1.18.2 Forge
+        - 1.19.2 Forge
+        - 1.20.1 Forge
+        - 1.20.1 Fabric
+        - 1.21.1 NeoForge
+        - 1.21.1 Fabric
+        - 26.3 NeoForge
+        - 26.3 Fabric
+        - Other (name it below)
+    validations:
+      required: true
+  - type: input
+    id: tacz
+    attributes:
+      label: TaCZ version
+      description: Which TaCZ (original or Reforged) and its version, from the mod list.
+      placeholder: "TaCZ Reforged 1.1.8"
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      options:
+        - Singleplayer
+        - Dedicated server
+        - Both
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what happened instead. Name the gun if it is about one.
+      placeholder: |
+        1. Take the Gauss Rifle from the creative tab
+        2. ...
+        Expected: ...
+        Happened: ...
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods
+      description: Other gun packs, config mods (Dungeon Config, Almanac, Cloth Config) or a modpack name, if any.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log or crash report
+      description: Paste logs/latest.log or the crash report, or a link to it (for example mclo.gs). Remove private data first.
+      render: text
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Drag images here if they help.

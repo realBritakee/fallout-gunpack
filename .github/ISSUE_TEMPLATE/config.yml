@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Read the docs
+    url: https://realbritakee.github.io/brita-docs/fallout-gunpack
+    about: Installation, crafting, settings and known issues. Most questions are answered there.
+  - name: Ask on CurseForge
+    url: https://www.curseforge.com/minecraft/mc-mods/unofficial-tacz-fallout-gunpack
+    about: General questions and chat about the pack.
