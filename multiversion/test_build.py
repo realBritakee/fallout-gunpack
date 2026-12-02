@@ -292,7 +292,7 @@ class PublishMatrix(unittest.TestCase):
 
     def test_hub_workflow_is_set_up_for_this_project(self):
         workflow = (build.ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
-        for needed in ('HUB_SLUG: "fallout-gunpack"', 'TAG_MC_SUFFIX: "false"', "JARS_DIR: dist",
+        for needed in ('HUB_SLUG: "fallout-gunpack"', 'TAG_MC_SUFFIX: "true"', "JARS_DIR: dist",
                        "python multiversion/build.py version", "unittest discover multiversion",
                        "RELEASE_VERSION: ${{ steps.info.outputs.version }}", "gh release upload",
                        "github.token", "secrets.HUB_TOKEN"):
@@ -310,24 +310,52 @@ class HubTargets(unittest.TestCase):
     HUB_LOADERS = {"fabric", "forge", "neoforge", "quilt"}
 
     def test_every_jar_is_listed_once_with_allowed_loaders(self):
-        jars = build.hub_targets()["jars"]
-        self.assertEqual([j["file"] for j in jars], [build.jar_name(n) for n in build.TARGETS])
+        names = list(build.TARGETS)
+        jars = build.hub_targets(names=names)["jars"]
+        self.assertEqual([j["file"] for j in jars], [build.jar_name(n) for n in names])
         for jar in jars:
             self.assertTrue(set(jar["loaders"]) <= self.HUB_LOADERS, jar["file"])
             self.assertTrue(jar["minecraft"] and jar["required"], jar["file"])
 
-    def test_versions_equal_the_direct_upload_names(self):
-        for jar, entry in zip(build.hub_targets()["jars"], build.publish_matrix()["include"]):
-            self.assertEqual(jar["version"], entry["version"])
-            self.assertEqual(jar["loaders"], entry["loaders"].split("\n"))
-            self.assertEqual([jar["minecraft"][0]], entry["game_versions"].split())
+    def with_branch(self, minecraft_version):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        (Path(tmp.name) / "gradle.properties").write_text(f"minecraft_version={minecraft_version}\n", encoding="utf-8")
+        old_root = build.ROOT
+        build.ROOT = Path(tmp.name)
+        self.addCleanup(setattr, build, "ROOT", old_root)
 
-    def test_beta_version_starts_with_the_release_version(self):
-        for jar in build.hub_targets("0.2.1-beta.1")["jars"]:
-            self.assertTrue(jar["version"].startswith("0.2.1-beta.1+mc"))
+    def test_a_branch_builds_only_the_loaders_of_its_minecraft_version(self):
+        self.with_branch("1.20.1")
+        self.assertEqual(build.branch_targets(), ["1.20.1-forge", "1.20.1-fabric"])
+        self.with_branch("26.3")
+        self.assertEqual(build.branch_targets(), ["26.3-neoforge", "26.3-fabric"])
+
+    def test_every_minecraft_version_has_a_branch_list(self):
+        for version in {name.split("-", 1)[0] for name in build.TARGETS}:
+            self.with_branch(version)
+            self.assertTrue(build.branch_targets(), version)
+
+    def test_unknown_branch_version_stops_the_build(self):
+        self.with_branch("1.7.10")
+        with self.assertRaises(SystemExit):
+            build.branch_targets()
+
+    def test_this_branch_has_targets_and_its_jars_are_listed(self):
+        names = build.branch_targets()
+        self.assertEqual([j["file"] for j in build.hub_targets()["jars"]], [build.jar_name(n) for n in names])
+
+    def test_jar_versions_start_with_the_release_version_and_differ(self):
+        for release in ("0.2.2+1.20.1", "0.2.2-beta.1+1.20.1"):
+            versions = [j["version"] for j in build.hub_targets(release, list(build.TARGETS))["jars"]]
+            self.assertTrue(all(v.startswith(release + "-") for v in versions))
+        self.assertIn("0.2.2+1.20.1-fabric", [j["version"] for j in
+                                              build.hub_targets("0.2.2+1.20.1", ["1.20.1-fabric"])["jars"]])
+        for name in ("1.20.1-forge", "1.20.1-fabric"):
+            self.assertIn(build.TARGETS[name]["loader"], build.hub_targets("1", [name])["jars"][0]["version"])
 
     def test_dependency_names_a_project_per_platform(self):
-        deps = {j["file"]: j["required"][0] for j in build.hub_targets()["jars"]}
+        deps = {j["file"]: j["required"][0] for j in build.hub_targets(names=list(build.TARGETS))["jars"]}
         self.assertEqual(deps[build.jar_name("1.20.1-forge")],
                          "tacz{modrinth:SzzJttH8}{curseforge:timeless-and-classics-zero}")
         self.assertEqual(deps[build.jar_name("26.3-fabric")], "tacz{curseforge:tacz-reforged}")
@@ -338,12 +366,14 @@ class HubTargets(unittest.TestCase):
             build.ROOT, build.OUT = Path(tmp), Path(tmp) / "out"
             try:
                 build.OUT.mkdir()
+                names = ["1.20.1-forge", "1.20.1-fabric"]
                 for name in build.TARGETS:
                     (build.OUT / build.jar_name(name)).write_bytes(b"jar")
-                build.write_dist("0.2.1-test.1")
+                build.write_dist("0.2.2-test.1+1.20.1", names)
                 data = json.loads((Path(tmp) / "dist" / "targets.json").read_text(encoding="utf-8"))
                 self.assertEqual(sorted(p.name for p in (Path(tmp) / "dist").glob("*.jar")),
-                                 sorted(j["file"] for j in data["jars"]))
+                                 sorted(build.jar_name(n) for n in names))
+                self.assertEqual(sorted(j["file"] for j in data["jars"]), sorted(build.jar_name(n) for n in names))
             finally:
                 build.ROOT, build.OUT = old_root, old_out
 

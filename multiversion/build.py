@@ -1,6 +1,7 @@
 """Build the Fallout Gunpack content for every format and the jars for every target, and check them.
 
-Usage:  python multiversion/build.py                  content for all formats, all jars
+Usage:  python multiversion/build.py                  content for all formats, the jars of this branch's
+                                                      Minecraft version (minecraft_version in gradle.properties)
         python multiversion/build.py content          content for all formats only
         python multiversion/build.py 26.3-neoforge    content for all formats, one jar
         python multiversion/build.py version          print the mod version
@@ -582,32 +583,58 @@ def hub_dependency(name):
     return re.sub(r"\(required\)|#\(.*\)$", "", TACZ_DEPENDENCY[TARGET_TACZ[name]])
 
 
-def hub_targets(release_version=VERSION):
-    """The hub's dist/targets.json: one entry per jar. Each jar gets the version <release>+mc<target>.
+def branch_minecraft_version():
+    """The Minecraft version this branch releases: minecraft_version in gradle.properties.
 
-    release_version is the version of the hub release (the tag's version, for example 0.2.1-beta.1).
+    One branch per Minecraft version (mc_1182, mc_1192, mc_1201, mc_1211, mc_263). Only this line differs
+    between the branches, so a merge from mc_1211 never conflicts on it.
+    """
+    for line in (ROOT / "gradle.properties").read_text(encoding="utf-8").splitlines():
+        if line.startswith("minecraft_version="):
+            return line.split("=", 1)[1].strip()
+    sys.exit("gradle.properties has no minecraft_version line")
+
+
+def branch_targets():
+    """Names of the targets this branch builds and releases (all loaders of its Minecraft version)."""
+    version = branch_minecraft_version()
+    names = [name for name in TARGETS if name.split("-", 1)[0] == version]
+    if not names:
+        sys.exit(f"no target for minecraft_version {version} in gradle.properties; known: "
+                 f"{', '.join(sorted({n.split('-', 1)[0] for n in TARGETS}))}")
+    return names
+
+
+def hub_targets(release_version=VERSION, names=None):
+    """The hub's dist/targets.json: one entry per jar of the branch. Each jar's version is <release>-<loader>.
+
+    release_version is the version of the hub release (the tag's version, for example 0.2.2+1.21.1 or
+    0.2.2-beta.1+1.21.1); the version of a jar has to start with it.
     """
     jars = []
-    for name, spec in TARGETS.items():
+    for name in names or branch_targets():
+        spec = TARGETS[name]
         jars.append({
             "file": jar_name(name),
             "minecraft": [name.split("-", 1)[0]],
             "loaders": PUBLISH_LOADERS[spec["loader"]],
             "required": [hub_dependency(name)],
             "optional": [],
-            "version": f"{release_version}+mc{name}",
+            "version": f"{release_version}-{spec['loader']}",
         })
     return {"jars": jars}
 
 
-def write_dist(release_version=VERSION):
+def write_dist(release_version=VERSION, names=None):
     """Copy the built jars to dist/ and write dist/targets.json next to them (the hub build contract)."""
+    names = names or branch_targets()
     dist = ROOT / "dist"
     shutil.rmtree(dist, ignore_errors=True)
     dist.mkdir()
-    for name in TARGETS:
+    for name in names:
         shutil.copy2(OUT / jar_name(name), dist / jar_name(name))
-    (dist / "targets.json").write_text(json.dumps(hub_targets(release_version), indent=2) + "\n", encoding="utf-8")
+    data = hub_targets(release_version, names)
+    (dist / "targets.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
 def report(label, problems):
@@ -638,7 +665,7 @@ def main():
     unknown = [a for a in args if a != "content" and a not in TARGETS]
     if unknown:
         sys.exit(f"unknown target {', '.join(unknown)}; known: content, {', '.join(TARGETS)}")
-    targets = [a for a in args if a in TARGETS] if args else list(TARGETS)
+    targets = [a for a in args if a in TARGETS] if args else branch_targets()
     shutil.rmtree(WORK, ignore_errors=True)
     failed_formats = set()
     for fmt in FORMATS:
