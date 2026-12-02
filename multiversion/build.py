@@ -100,11 +100,11 @@ TARGETS = {
 }
 
 # Publishing (Step 5): which TaCZ project each target needs, as an mc-publish dependency line.
-# Project ids read from CurseForge and Modrinth, 2026-12-01. TaCZ Reforged is not on Modrinth,
-# so its targets list no dependency there.
+# Project ids read from CurseForge and Modrinth, 2026-12-01. TaCZ Reforged is not on Modrinth, so its targets
+# list the normal TaCZ there (Chris, 2026-12-02); the Modrinth description says Reforged comes from CurseForge.
 TACZ_DEPENDENCY = {
     "original": "tacz(required){modrinth:SzzJttH8}{curseforge:timeless-and-classics-zero}#(ignore:github)",
-    "reforged": "tacz(required){curseforge:tacz-reforged}#(ignore:modrinth,github)",
+    "reforged": "tacz(required){modrinth:SzzJttH8}{curseforge:tacz-reforged}#(ignore:github)",
 }
 # target -> TaCZ project; the TaCZ jars Chris tested with came from these projects.
 TARGET_TACZ = {
