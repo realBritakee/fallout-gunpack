@@ -1,6 +1,7 @@
 package me.xjqsh;
 
 import com.tacz.guns.api.item.builder.GunItemBuilder;
+import com.tacz.guns.api.item.gun.FireMode;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.class_1761;
 import net.minecraft.class_1799;
@@ -24,7 +25,7 @@ final class TabEra {
     }
 
     static class_1799 gun(String path) {
-        return GunItemBuilder.create().setId(id(path)).setAmmoCount(PackExporter.ammoAmount(path))
-                .setAmmoInBarrel(true).build();
+        return GunItemBuilder.create().setId(id(path)).setFireMode(FireMode.valueOf(PackExporter.fireMode(path)))
+                .setAmmoCount(PackExporter.ammoAmount(path)).setAmmoInBarrel(true).build();
     }
 }

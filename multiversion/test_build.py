@@ -237,6 +237,29 @@ class CreativeTab(unittest.TestCase):
                 self.assertTrue((build.MV / "stubs" / stubs).is_dir(), f"{name}: {stubs}")
 
 
+class TabFireMode(unittest.TestCase):
+    """A gun taken from the creative tab needs a fire mode, or TaCZ says "Unknown fire mode" and it cannot shoot."""
+
+    def test_every_gun_starts_in_a_known_fire_mode(self):
+        guns = sorted((build.ROOT / "src/main/resources/data/tacz_fallout/data/guns").glob("*_data.json"))
+        self.assertTrue(guns)
+        for gun in guns:
+            modes = build.load_json(gun.read_bytes())["fire_mode"]
+            self.assertIn(modes[0], ("auto", "semi", "burst"), gun.name)
+
+    def test_the_assault_rifle_starts_in_full_auto(self):
+        data = (build.ROOT / "src/main/resources/data/tacz_fallout/data/guns/assault_rifle_data.json")
+        self.assertEqual(build.load_json(data.read_bytes())["fire_mode"][0], "auto")
+
+    def test_every_tab_sets_the_fire_mode_from_the_pack(self):
+        sources = [build.MV / "loaders" / folder / "me/xjqsh" / name
+                   for folder, name in (("tab-forge", "TabItems.java"), ("tab-26.3", "TabItems.java"),
+                                        ("fabric-1.20.1", "TabEra.java"), ("fabric-1.21.1", "TabEra.java"))]
+        for source in sources:
+            text = source.read_text(encoding="utf-8")
+            self.assertIn("setFireMode(FireMode.valueOf(PackExporter.fireMode(path)))", text, source.parent.parent.parent.name)
+
+
 class PublishMatrix(unittest.TestCase):
     def test_one_upload_per_target_with_unique_versions(self):
         entries = build.publish_matrix()["include"]
