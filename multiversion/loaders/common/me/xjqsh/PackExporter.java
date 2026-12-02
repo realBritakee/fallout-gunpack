@@ -35,7 +35,8 @@ public final class PackExporter {
     /** The per-gun lists of allowed attachments; TaCZ allows nothing on a gun without one. */
     static final String ATTACHMENT_TAGS = "data/tacz_fallout/tacz_tags/attachments/allow_attachments/";
     static final Pattern AMMO_AMOUNT = Pattern.compile("\"ammo_amount\"\\s*:\\s*(\\d+)");
-    static final Pattern RECIPE = Pattern.compile("data/tacz_fallout/recipes?/([^/]+)/.+");
+    static final Pattern FIRE_MODE = Pattern.compile("\"fire_mode\"\\s*:\\s*\\[(?:\\s|//[^\\n]*)*\"(\\w+)\"");
+    static final Pattern RECIPE =Pattern.compile("data/tacz_fallout/recipes?/([^/]+)/.+");
 
     private PackExporter() {
     }
@@ -90,6 +91,22 @@ public final class PackExporter {
             System.err.println("[Fallout Gunpack] Could not read the magazine size of " + gun + ": " + e);
             return 0;
         }
+    }
+
+    /**
+     * The fire mode a gun starts in: the first entry of its "fire_mode" list, as the name of TaCZ's FireMode
+     * constant (AUTO, SEMI or BURST). TaCZ's gun builder leaves it unknown otherwise ("Unknown fire mode").
+     */
+    public static String fireMode(String gun) {
+        try {
+            Matcher matcher = FIRE_MODE.matcher(readText(GUN_DATA + gun + GUN_DATA_END));
+            if (matcher.find()) {
+                return matcher.group(1).toUpperCase(java.util.Locale.ROOT);
+            }
+        } catch (IOException | RuntimeException e) {
+            System.err.println("[Fallout Gunpack] Could not read the fire mode of " + gun + ": " + e);
+        }
+        return "SEMI";
     }
 
     public static void export(Path gameDir, Settings settings) {

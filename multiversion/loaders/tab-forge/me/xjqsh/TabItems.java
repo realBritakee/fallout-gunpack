@@ -6,6 +6,7 @@ import java.util.List;
 import com.tacz.guns.api.item.builder.AmmoItemBuilder;
 import com.tacz.guns.api.item.builder.AttachmentItemBuilder;
 import com.tacz.guns.api.item.builder.GunItemBuilder;
+import com.tacz.guns.api.item.gun.FireMode;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
@@ -35,8 +36,8 @@ final class TabItems {
 
     /** A gun that comes loaded, as in TaCZ's own tabs (a one-shot gun like a rocket launcher cannot be reloaded). */
     static ItemStack gun(String path) {
-        return GunItemBuilder.create().setId(id(path)).setAmmoCount(PackExporter.ammoAmount(path))
-                .setAmmoInBarrel(true).build();
+        return GunItemBuilder.create().setId(id(path)).setFireMode(FireMode.valueOf(PackExporter.fireMode(path)))
+                .setAmmoCount(PackExporter.ammoAmount(path)).setAmmoInBarrel(true).build();
     }
 
     static ResourceLocation id(String path) {
